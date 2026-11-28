@@ -12,7 +12,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 **M3 — Workflow & Usability is complete and merged to `main` via PR #9** (merge commit `b4d561871f476acc36e9471472558433bd211168`). Selective repository operations, safe initialization, explicit VS Code opening, and CLI help are available. The user-reported full verification was 93 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0. See [M3 Execution Pack](docs/M3-EXECUTION-PACK.md).
 
-**M4 — Release & Hardening is in progress** on `feature/m4-release-hardening`. Windows PowerShell 5.1 regression is 98/98 passing; the portable ZIP builder and package tests pass, and the extracted launcher Help smoke test works from a path containing spaces. Initialization/no-overwrite and Scan from the extracted package remain pending. PowerShell 7 is unverified. See the [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) and [Compatibility Matrix](docs/COMPATIBILITY.md) for evidence and limitations.
+**M4 — Release & Hardening implementation and verification are complete** on `feature/m4-release-hardening`, pending final branch review and a separate merge/release decision. Windows PowerShell 5.1 regression is 98/98 passing. The portable ZIP builder and package tests pass; extracted-package Help, Initialize/no-overwrite, and Scan smoke tests also pass from a temporary path containing spaces. PowerShell 7 remains unverified. See the [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) and [Compatibility Matrix](docs/COMPATIBILITY.md) for evidence and limitations.
 
 ## Goals
 
