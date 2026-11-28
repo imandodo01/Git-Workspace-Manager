@@ -79,14 +79,6 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 9. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
 
-Maintainers can build a portable distribution ZIP and SHA-256 sidecar with:
-
-```powershell
-.\scripts\Build-GWM.Package.ps1
-```
-
-The output is written to the ignored `dist/` directory. The builder uses an explicit file allowlist, excludes tests and local runtime data, and refuses to overwrite an existing package unless `-Force` is supplied.
-
 Scan is the default and does not fetch or change repositories. It compares local branches with the currently cached upstream tracking refs, so its result can be stale until a Sync fetch occurs. Sync fetches the configured remote and fast-forwards only eligible repositories.
 
 ## Safety model

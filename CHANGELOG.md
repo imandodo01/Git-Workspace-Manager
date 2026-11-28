@@ -7,7 +7,6 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 ## [Unreleased]
 
 ### Added
-- Added a portable ZIP package builder with an explicit distribution allowlist and SHA-256 checksum sidecar; local configuration, runtime output, tests, and development-only files are excluded.
 - Added a shared versioned Scan/Sync report envelope with stable summary counts and explicit output-warning separation.
 - Added a standalone self-contained HTML report renderer with HTML encoding for dynamic values.
 - Added canonical output path resolution, immutable timestamped history artifacts, atomic latest-artifact writing, and constrained history retention.

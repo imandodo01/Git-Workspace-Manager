@@ -182,12 +182,11 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 | Check | Result | Environment / evidence |
 |---|---|---|
 | Baseline branch/commit | Confirmed | `main` at `909946452111859b66afc6e337fbd8cc7b1c5878` |
-| Current M4 branch HEAD | Confirmed | `0c495b78cdc3c5612a5ba3ac8c68102406ab52a2` |
 | Full Pester suite | Passed by user | 96 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` |
 | Diff whitespace check | Passed by user | `git diff --check main...HEAD` completed without reported errors at the same checkpoint |
 | Scale harness | Passed with expected attention outcome | 10/50/100 disposable local repositories; 0 failed in all runs; exit code 1 because all fixtures lacked upstreams; one run only, preliminary measurements recorded below |
 | PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
-| GitHub Actions inventory | Confirmed absent | Recursive Git tree at current branch HEAD contains no `.github` directory or workflow files |
+| GitHub Actions inventory | Confirmed absent | Recursive Git tree at the reviewed branch revision contains no `.github` directory or workflow files |
 | Package builder | Implemented; runtime verification pending | `scripts/Build-GWM.Package.ps1` creates an allowlisted `GWM-portable.zip` and SHA-256 sidecar; output defaults to ignored `dist/` and refuses overwrite unless `-Force` is supplied |
 | Package validation | Pending | `tests/GWM.Packaging.Tests.ps1` added; run full suite and clean-extract smoke tests on Windows PowerShell 5.1 |
 
