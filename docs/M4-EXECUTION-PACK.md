@@ -199,3 +199,25 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 ## 9. Current next action
 
 Complete the source-level M4 audit and confirm the repository automation inventory. Then record prioritized findings and define the first implementation batch before changing runtime behavior.
+
+
+## 10. Initial source audit findings
+
+The following are source-review findings against baseline `main`. They are not yet confirmed by runtime reproduction; regression tests and runtime verification are required before treating fixes as complete.
+
+| Priority | Area | Finding | Risk / consequence | Proposed response |
+|---|---|---|---|---|
+| Must fix | Workspace boundary | Repository registry paths are checked with lexical `GetFullPath` + prefix comparison, but unlike report/log paths they are not checked for existing reparse-point segments or resolved target containment. | A directory junction/symlink inside the configured workspace could point to a Git working tree outside it and still pass the lexical boundary check. | Add a shared, Windows-compatible path-boundary check for registered and discovered repository paths; reject unsafe reparse-point traversal and add isolated tests. |
+| Should fix | Configuration validation | `workspace.recursiveDiscovery` is cast to `[bool]` without checking that the JSON value is actually a boolean. | Invalid strings/numbers can silently become a boolean instead of producing the documented configuration error. | Validate the JSON type before assigning the normalized setting; add invalid-type tests. |
+| Should fix | Text encoding | `Read-GwmJsonFile` uses `Get-Content -Raw` without an explicit encoding. | UTF-8 configuration containing non-ASCII paths may be interpreted differently by Windows PowerShell 5.1 and PowerShell 7. | Define and test the config-file encoding contract; use explicit decoding compatible with PS 5.1 and PS 7. |
+| Should fix | History retention | History retention revalidates the candidate path/name before deletion but does not re-read the final file attributes immediately before deletion, unlike log retention. | The implementation is weaker than the documented reparse-point/regular-file final-check contract in a race window. | Add a final regular-file/non-reparse-point check immediately before deletion and regression coverage. |
+| Should fix | PowerShell 7 testability | The integration test helper launches `powershell.exe` explicitly. | Running Pester under `pwsh` would still exercise the entry point under Windows PowerShell, so it would not prove PS 7 CLI compatibility. | Resolve the current PowerShell executable from the test host and verify both runtime paths. |
+| Should fix | Scale evidence | No repeatable scale/performance harness or recorded 10/50/100-repository baseline was identified in the reviewed test inventory. | Performance claims and practical workspace limits are currently unsubstantiated. | Add a disposable local-repository benchmark procedure and record measurements before optimizing. |
+| Pending audit | CI inventory | Initial GitHub code searches did not surface workflow files, but search results alone do not prove the workflow directory is absent. | CI triggers and potential automation costs cannot yet be stated conclusively. | Inspect the exact repository tree/workflow directory before making a CI recommendation. |
+
+### Audit boundaries and cautions
+
+- This is a source-level review, not a completed security penetration test.
+- No PowerShell command or Pester test was executed by the assistant in the user's Windows environment.
+- Do not change repository-boundary semantics until tests establish the intended treatment of junctions, symlinks, and linked worktrees.
+- Any fix must preserve valid Git worktrees and the existing no-destructive-operation policy.
