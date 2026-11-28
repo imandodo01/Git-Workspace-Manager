@@ -99,6 +99,25 @@ The following are intentionally separate from M4 completion:
 - Creating a version tag such as `v1.0.0`.
 - Publishing a GitHub Release or distributing the ZIP.
 - Establishing PowerShell 7 compatibility.
-- Adding CI workflows.
+- Merging the separate PR-only CI workflow proposed in PR #11.
 
 No tag or published release is included in PR #10. Any release publication or compatibility expansion requires a separate decision.
+
+
+## 7. Post-M4 CI follow-up (2026-11-28)
+
+A separate, minimal PR-validation workflow was added after M4 closeout so the original M4 scope and evidence remain intact.
+
+- Workflow: `.github/workflows/windows-pester.yml`.
+- Pull request: [#11 — Windows PowerShell Pester validation](https://github.com/imandodo01/Git-Workspace-Manager/pull/11).
+- Trigger: pull requests targeting `main`, filtered to PowerShell source, tests, launcher, and the workflow file.
+- Runner/runtime: `windows-latest`, Windows PowerShell 5.1.
+- Test dependency: Pester 3.4.0.
+- Permissions: `contents: read` only.
+- Safeguards: 15-minute job timeout and cancellation of superseded runs.
+- Excluded: push-to-main, schedules, manual dispatch, scale benchmarks, package creation, artifact upload, and release/deployment.
+- First hosted run: [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) completed successfully on 2026-11-28: **100 passed, 0 failed, 0 skipped**. Test execution took approximately 90.64 seconds.
+- The workflow remains proposed in PR #11 and is not yet merged to `main`; the successful run validates the PR branch, not a main-branch required check.
+- The run emitted a non-blocking Node.js 20 deprecation warning for `actions/checkout@v4`. Track the action-version update as a small maintenance follow-up; it did not fail the job.
+
+This follow-up does not change the M1–M4 completion status or the PowerShell 7 compatibility limitation.
