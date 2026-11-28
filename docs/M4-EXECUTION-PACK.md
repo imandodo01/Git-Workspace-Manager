@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** M4 implementation, Windows PowerShell 5.1 regression, and portable-package smoke verification complete. Final branch review and release decision remain; merge/tag/publish require separate approval.
+**Status:** M4 implementation and prior Windows PowerShell 5.1/package smoke verification are complete. Final-review fixes for package replacement safety and verification-record consistency are implemented; focused runtime verification of those fixes remains pending. Merge/tag/publish require separate approval.
 **Branch:** `feature/m4-release-hardening`
 **Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
 **Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
@@ -200,7 +200,7 @@ The baseline M3 result was 93/93. The current M4 full-suite result is recorded i
 
 ## 9. Current next action
 
-Complete the remaining clean-package smoke tests: initialization/no-overwrite and Scan against a disposable workspace from the extracted ZIP. Then perform the final branch/diff review and report residual limitations. Do not publish, tag, or merge without separate approval.
+Run the focused packaging tests and full Pester suite against the final-review changes, rebuild and smoke-test the portable package, then perform the final branch/diff review. Reconcile the exact tested SHA and results in this pack. Do not publish, tag, or merge without separate approval.
 
 
 ## 10. Initial source audit findings
@@ -335,3 +335,15 @@ PowerShell 7 is not installed or available in the user's current environment. It
 - Windows PowerShell 5.1 is the verified runtime. PowerShell 7 remains unverified; no support claim is made.
 - The 10/50/100 scale results are preliminary single-run measurements, not formal performance limits.
 - Before merge/release, perform the final branch diff/status review and decide whether the documented PS7 limitation is acceptable. Merge, release tagging, and publication remain separate actions requiring explicit user approval.
+
+## 13. Final-review corrections — 2026-11-28
+
+The final branch review identified two documentation/release-hardening gaps and implemented the following corrections:
+
+- The package builder now creates the ZIP and SHA-256 sidecar in a unique staging directory on the destination volume. Existing output artifacts are not moved or replaced until both staged artifacts have been created.
+- With `-Force`, existing artifacts are moved to staging as backups before promotion. If promotion fails, the builder attempts to remove partial new outputs and restore the previous artifacts. If rollback itself fails, the staging directory is deliberately preserved and its path is included in the error so the backups are not silently deleted.
+- The package builder refuses output paths occupied by directories.
+- Packaging tests now cover successful forced replacement with a matching checksum and preservation of existing artifacts when source validation fails.
+- The verification table and next-action section above have been reconciled with the completed clean-extract Help, Initialize/no-overwrite, and Scan smoke tests.
+
+**Verification status:** These final-review code and test changes have not yet been executed in the user's Windows PowerShell environment. The prior 98/98 result and package SHA in Section 12 refer to the earlier builder/test revision and must not be represented as verification of these latest changes. Rerun the focused packaging tests and full suite, then rebuild and smoke-test the package before merge consideration.
