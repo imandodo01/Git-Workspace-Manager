@@ -83,20 +83,22 @@ try {
                 if ($result.Reason) { Write-Host ("  {0}" -f $result.Reason) }
             }
             catch {
+                $safeError = ConvertTo-GwmSafeLogText -Value $_.Exception.Message
                 $results += [pscustomobject]@{
                     Name = $repository.Name
                     Path = $repository.Path
                     Classification = 'FAILED'
-                    Reason = $_.Exception.Message
+                    Reason = $safeError
                     RecommendedAction = 'Inspect this repository manually and run Scan again.'
                 }
-                Write-Warning ("Failed to inspect {0}: {1}" -f $repository.Name, $_.Exception.Message)
+                Write-Warning ("Failed to inspect {0}: {1}" -f $repository.Name, $safeError)
             }
         }
     }
     else {
         $results = @(Invoke-GwmSyncForRepositories -Repositories $repositories)
         foreach ($result in $results) {
+            if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
             Write-Host ("[{0}] {1}" -f $result.SyncStatus, $result.Name)
             if ($result.Reason) { Write-Host ("  {0}" -f $result.Reason) }
             if ($result.RecommendedAction -and $result.SyncStatus -ne 'UPDATED' -and $result.SyncStatus -ne 'UP_TO_DATE') {
@@ -112,6 +114,13 @@ try {
     $attentionCount = [int]$report.Summary.NeedsAttention
     if ($failedCount -gt 0) { $exitCode = 2 }
     elseif ($attentionCount -gt 0) { $exitCode = 1 }
+
+    foreach ($result in @($results)) {
+        $reasonProperty = $result.PSObject.Properties['Reason']
+        if ($null -ne $reasonProperty -and $null -ne $reasonProperty.Value) {
+            $reasonProperty.Value = ConvertTo-GwmSafeLogText -Value ([string]$reasonProperty.Value)
+        }
+    }
 
     $events = @()
     foreach ($result in @($results)) {
@@ -165,28 +174,43 @@ try {
     }
 
     $latestHtmlPath = $null
+    $htmlContent = $null
     $htmlAvailable = $false
     if ($reportDirectory -and $configuration.Reporting.Formats -contains 'html') {
         $latestHtmlPath = Join-Path $reportDirectory ('latest-{0}.html' -f $Mode.ToLowerInvariant())
+        $temporaryHtmlPath = Join-Path $reportDirectory ('.gwm-render-' + [guid]::NewGuid().ToString('N') + '.html')
         try {
             Assert-GwmOutputFileTarget -Path $latestHtmlPath
-            $htmlResult = New-GwmHtmlReport -Report $report -OutputPath $latestHtmlPath
+            Assert-GwmOutputFileTarget -Path $temporaryHtmlPath
+            $htmlResult = New-GwmHtmlReport -Report $report -OutputPath $temporaryHtmlPath
             if (-not $htmlResult.Success) {
                 Add-GwmOutputWarning -Report $report -Artifact 'Latest HTML report' -Message ([string]$htmlResult.Error)
             }
             else {
-                $htmlAvailable = $true
-                Write-Host ("HTML report: {0}" -f $htmlResult.Path)
+                $htmlContent = [System.IO.File]::ReadAllText($temporaryHtmlPath, [System.Text.Encoding]::UTF8)
+                $latestHtml = Write-GwmLatestArtifact -Path $latestHtmlPath -Content $htmlContent
+                if (-not $latestHtml.Success) {
+                    Add-GwmOutputWarning -Report $report -Artifact 'Latest HTML report' -Message ([string]$latestHtml.Error)
+                }
+                else {
+                    $htmlAvailable = $true
+                    Write-Host ("HTML report: {0}" -f $latestHtml.Path)
+                }
             }
         }
         catch {
             Add-GwmOutputWarning -Report $report -Artifact 'Latest HTML report' -Message $_.Exception.Message
         }
+        finally {
+            if ([System.IO.File]::Exists($temporaryHtmlPath)) {
+                try { [System.IO.File]::Delete($temporaryHtmlPath) }
+                catch { Add-GwmOutputWarning -Report $report -Artifact 'HTML temporary-file cleanup' -Message $_.Exception.Message }
+            }
+        }
     }
 
     if ($historyDirectory -and $configuration.Reporting.KeepHistory -and $configuration.Reporting.Formats -contains 'html' -and $htmlAvailable) {
         try {
-            $htmlContent = [System.IO.File]::ReadAllText($latestHtmlPath, [System.Text.Encoding]::UTF8)
             $historyHtml = Write-GwmHistoryArtifact -HistoryDirectory $historyDirectory -Report $report -Format html -Content $htmlContent
             if (-not $historyHtml.Success) {
                 Add-GwmOutputWarning -Report $report -Artifact 'HTML history' -Message ([string]$historyHtml.Error)
@@ -249,7 +273,10 @@ try {
     if (@($report.OutputWarnings).Count -gt 0) { Write-Host ("Output warnings: {0}" -f @($report.OutputWarnings).Count) }
 }
 catch {
-    $safeError = ConvertTo-GwmSafeLogText -Value $_.Exception.Message
+    $safeError = [string]$_.Exception.Message
+    if (Get-Command ConvertTo-GwmSafeLogText -ErrorAction SilentlyContinue) {
+        $safeError = ConvertTo-GwmSafeLogText -Value $safeError
+    }
     [Console]::Error.WriteLine(("GWM {0} failed: {1}" -f $Mode, $safeError))
     $exitCode = 2
 }

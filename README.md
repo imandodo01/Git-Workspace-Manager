@@ -67,7 +67,6 @@ Scan is the default and does not fetch or change repositories. It compares local
 - Dirty, ahead, diverged, detached, no-upstream, and ambiguous states are not updated.
 - Fast-forward uses the exact fetched target SHA, rechecks state, and verifies the result.
 - A repository failure does not stop others.
-- Scan remains offline/read-only; Sync remains explicit and fast-forward-only.
 - Latest JSON is required; HTML, history, and logs are optional outputs. All configured output paths resolve beneath ProjectRoot.
 - Exit codes: 0 when repository outcomes and outputs are successful; 1 when a repository needs attention or an optional output fails; 2 when a repository fails, required latest JSON fails, or startup/configuration fails. Code 2 takes precedence over code 1.
 
