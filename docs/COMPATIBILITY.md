@@ -45,7 +45,7 @@
 | Diff check | Clean | `git diff --check main...HEAD` completed cleanly |
 | Portable package | Rebuilt and smoke-tested | Extracted-package Help, Initialize, and Scan succeeded; HTML, JSON, and log artifacts generated |
 | PowerShell 7 | Not tested | Runtime unavailable in the user's test environment |
-| CI | Not run / not configured | No repository GitHub Actions workflow was present in the reviewed tree |
+| GitHub Actions PR validation | Passed (first run) | Run #46160218506 on PR #11; Windows PowerShell 5.1 / Pester 3.4.0; 100 passed, 0 failed, 0 skipped. Workflow is still proposed in the PR and not merged to `main`. |
 
 ## Change history
 
