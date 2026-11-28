@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** Complete and merged to `main` through [PR #10](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) on 2026-11-28. GWM is a verified Windows PowerShell 5.1 v1.0 release candidate; no version tag or published release exists.
+**Status:** Complete and merged to `main` through [PR #10](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) on 2026-11-28. GWM v1.0.0 was subsequently published as the first stable GitHub Release on 2026-11-28.
 **Merge commit:** `371c1f126bb0676b04a647d85fba4be054fb0708`
 **Tested branch HEAD:** `549b5001ebc02e1bb0c7be620bcc20e442afd06b`
 **Baseline:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
@@ -92,16 +92,20 @@ See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 
 ## 6. Release decision
 
-M4 implementation and verification are complete. The repository is a Windows PowerShell 5.1-verified v1.0 release candidate.
+M4 implementation and verification are complete, and the first stable release has been published.
 
-The following are intentionally separate from M4 completion:
+### v1.0.0 publication record
 
-- Creating a version tag such as `v1.0.0`.
-- Publishing a GitHub Release or distributing the ZIP.
-- Establishing PowerShell 7 compatibility.
-- PowerShell 7 compatibility testing remains a separate optional validation task.
+- GitHub Release: [Git Workspace Manager v1.0.0](https://github.com/imandodo01/Git-Workspace-Manager/releases/tag/v1.0.0).
+- Published: 2026-11-28 (GitHub timestamp: `2026-11-28T17:45:53Z`).
+- Tag: `v1.0.0`, targeting commit `b080dfc90c9636b080757d3d007e95b06d47e1c5` on `main`.
+- Release assets:
+  - `GWM-portable.zip` — 40,036 bytes; GitHub asset digest `sha256:8de8be50e1382637c78293aea451a9e50fc0e8b49b7e8eaed47654719d1e1691`.
+  - `GWM-portable.zip.sha256` — 84 bytes.
+- Release assets are available from the GitHub Release page. The ZIP digest above is the SHA-256 digest reported by GitHub for the uploaded ZIP asset.
+- Runtime support remains Windows PowerShell 5.1. PowerShell 7 compatibility is unverified and is not claimed in v1.0.0.
 
-No tag or published release is included in PR #10. Any release publication or compatibility expansion requires a separate decision.
+The release publication is separate from the M4 implementation merge; it completes the v1.0.0 distribution milestone without changing the original M4 verification evidence.
 
 
 ## 7. Post-M4 CI follow-up (2026-11-28)

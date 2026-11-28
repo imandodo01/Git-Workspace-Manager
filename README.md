@@ -6,7 +6,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 ## Status
 
-**M1–M4 are complete and merged to `main`.** The M4 Release & Hardening work was merged through [PR #10](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) on 2026-11-28 (merge commit `371c1f126bb0676b04a647d85fba4be054fb0708`). GWM is a verified v1.0 release candidate; no version tag or published release has been created.
+**GWM v1.0.0 is released.** The first stable GitHub Release was published on 2026-11-28: [GitHub Release v1.0.0](https://github.com/imandodo01/Git-Workspace-Manager/releases/tag/v1.0.0). Tag `v1.0.0` points to `b080dfc90c9636b080757d3d007e95b06d47e1c5` on `main`. The release includes `GWM-portable.zip` and `GWM-portable.zip.sha256`. M1–M4 are complete; the release does not claim PowerShell 7 compatibility.
 
 - **M1 — Foundation:** complete. Safe multi-repository Scan and explicit guarded Sync are available. See the M1 history in [Product Roadmap](docs/ROADMAP.md).
 - **M2 — Reporting & Observability:** complete and merged through PR #8. Scan and Sync produce the shared versioned JSON report, optional self-contained HTML, timestamped history, and privacy-filtered NDJSON logs. See [M2 Closeout](docs/M2-CLOSEOUT.md).

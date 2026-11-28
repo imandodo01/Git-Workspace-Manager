@@ -2,9 +2,20 @@
 
 All notable changes to Git Workspace Manager (GWM) are documented here.
 
-The format follows Keep a Changelog conventions. Versions will use Semantic Versioning once releases begin.
+The format follows Keep a Changelog conventions. Released versions use Semantic Versioning.
 
 ## [Unreleased]
+
+## [1.0.0] — 2026-11-28
+
+### Released
+- Published the first stable [GitHub Release v1.0.0](https://github.com/imandodo01/Git-Workspace-Manager/releases/tag/v1.0.0).
+- Created tag `v1.0.0` targeting `main` at commit `b080dfc90c9636b080757d3d007e95b06d47e1c5`.
+- Published portable assets: `GWM-portable.zip` and `GWM-portable.zip.sha256`.
+- GitHub reports the ZIP asset SHA-256 digest as `8de8be50e1382637c78293aea451a9e50fc0e8b49b7e8eaed47654719d1e1691`.
+- Release verification remains as recorded below: Windows PowerShell 5.1 / Pester 3.4.0, 100 tests passed, 0 failed, 0 skipped; portable package smoke-tested from an extracted copy.
+- PowerShell 7 compatibility remains unverified and is not claimed in v1.0.0.
+
 
 ### Added
 - Added Windows PowerShell 5.1 hardening for UTF-8 JSON configuration, strict recursive-discovery boolean validation, workspace reparse-point boundary checks, discovery reparse-point skipping, and safer history retention.

@@ -4,7 +4,7 @@
 
 Git Workspace Manager (GWM) is a Windows-first, local utility for inspecting and safely synchronizing multiple Git repositories. It remains independent from DevEnv Manager. Integration or consolidation is only a future option to reassess after both tools mature; it is not part of the current product scope.
 
-The four planned milestones, M1–M4, are complete and merged to `main`. M4 was merged through [PR #10](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) on 2026-11-28 (merge commit `371c1f126bb0676b04a647d85fba4be054fb0708`).
+The four planned milestones, M1–M4, are complete and merged to `main`. The first stable release, [v1.0.0](https://github.com/imandodo01/Git-Workspace-Manager/releases/tag/v1.0.0), was published on 2026-11-28. Tag `v1.0.0` points to commit `b080dfc90c9636b080757d3d007e95b06d47e1c5`.
 
 ## Milestones
 
@@ -15,7 +15,7 @@ The four planned milestones, M1–M4, are complete and merged to `main`. M4 was 
 | M3 — Workflow & Usability | Complete; merged through PR #9 | Common repository workflows require less manual effort | Selective repository operations, safe initialization, explicit VS Code opening, help and CLI usability |
 | M4 — Release & Hardening | Complete; merged through PR #10 | Verified Windows PowerShell 5.1 release candidate with portable package | Configuration/filesystem hardening, scale baseline, security review, regression coverage, package builder and clean-extract validation |
 
-GWM is a **v1.0 release candidate**, not a published release. No version tag or GitHub Release has been created. That is a separate release decision, not an unfinished M4 implementation task.
+GWM **v1.0.0 is published**. The [GitHub Release](https://github.com/imandodo01/Git-Workspace-Manager/releases/tag/v1.0.0) includes the portable ZIP and SHA-256 sidecar. The `v1.0.0` tag targets `main` at `b080dfc90c9636b080757d3d007e95b06d47e1c5`. PowerShell 7 compatibility remains unverified and is not part of this release.
 
 ## M4 closeout
 
