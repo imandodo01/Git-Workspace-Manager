@@ -131,7 +131,7 @@ function New-GwmHtmlReport {
         if ($null -eq $discoveredCount) { $discoveredCount = $Report.RepositoryCount }
         Add-GwmHtmlDetail -Builder $builder -Label 'Repositories discovered' -Value $discoveredCount
         $selectedNames = Get-GwmHtmlPropertyValue -InputObject $Report -Name 'SelectedRepositoryNames'
-        if (@($selectedNames).Count -gt 0) {
+        if ($null -ne $selectedNames -and @($selectedNames | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }).Count -gt 0) {
             Add-GwmHtmlDetail -Builder $builder -Label 'Selected repositories' -Value $selectedNames
         }
         [void]$builder.AppendLine('</dl>')

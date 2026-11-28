@@ -65,7 +65,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
    Repository names are matched exactly (case-insensitively). Unknown, duplicate, or ambiguous names are rejected before any repository Git operation. Without `-Repository`, GWM processes all discovered repositories.
 
-7. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
+9. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
 
 Scan is the default and does not fetch or change repositories. It compares local branches with the currently cached upstream tracking refs, so its result can be stale until a Sync fetch occurs. Sync fetches the configured remote and fast-forwards only eligible repositories.
 
