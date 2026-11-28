@@ -65,7 +65,7 @@ All results below were reported by the user from the Windows environment and rec
 | Extracted-package Initialize | **Passed** | Initialize completed successfully |
 | Extracted-package Scan | **Passed** | Scan completed and generated HTML, JSON, and log artifacts |
 | PowerShell 7 | **Not tested** | Runtime unavailable in the user's test environment |
-| GitHub Actions PR validation | **Passed (first run)** | PR #11, run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506): Windows PowerShell 5.1 / Pester 3.4.0; 100 passed, 0 failed, 0 skipped. Workflow is proposed in PR #11 and not yet merged to `main`. |
+| GitHub Actions PR validation | **Passed (two runs)** | PR #11 runs [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) and [#46160533879](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160533879): Windows PowerShell 5.1 / Pester 3.4.0; each passed 100 tests with 0 failures and 0 skips. Workflow merged to `main` in squash commit `d522a31744fd9f16eafc8576db272d15b956b632`. |
 
 The package smoke-test record confirms the three CLI entry scenarios and artifact generation. The detailed earlier disposable-repository preservation check is historical evidence for the previous package-builder revision; do not use it as proof of the final forced-replacement rollback path.
 
