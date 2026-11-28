@@ -199,16 +199,17 @@ function Resolve-GwmRepositorySelection {
 
     if (@($Names).Count -eq 0) { return @($Repositories) }
 
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $seen = @{}
     $selected = @()
     foreach ($name in $Names) {
         if ([string]::IsNullOrWhiteSpace($name)) {
             throw 'Repository selection contains an empty name.'
         }
         $normalizedName = $name.Trim()
-        if (-not $seen.Add($normalizedName)) {
+        if ($seen.ContainsKey($normalizedName)) {
             throw "Repository selection contains a duplicate name: $name"
         }
+        $seen[$normalizedName] = $true
 
         $matches = @($Repositories | Where-Object {
             [string]::Equals([string]$_.Name, $normalizedName, [System.StringComparison]::OrdinalIgnoreCase)
