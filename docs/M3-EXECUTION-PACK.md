@@ -1,8 +1,8 @@
 # M3 — Workflow & Usability Execution Pack
 
-**Status:** Implementation in progress; local verification pending.  
-**Branch:** `feature/m3-workflow-usability`  
-**Base:** `98c79e3e9de62ee0d828cff0b40c766610de2dd4`  
+**Status:** Implementation in progress; local verification pending.
+**Branch:** `feature/m3-workflow-usability`
+**Base:** `98c79e3e9de62ee0d828cff0b40c766610de2dd4`
 **Current implementation checkpoint:** `5a0c684a0bbc2e7a3de244c6a75277dfb5a79ba0`
 
 ## Accepted CLI contract
@@ -52,3 +52,4 @@ Record the exact branch SHA, PowerShell version, Pester version, and test result
 - JSON and HTML reports correctly show discovered/selected counts and selected names.
 
 PowerShell 7 compatibility, CI, and release readiness are not claimed. Do not create a review-ready PR or merge until applicable local verification and final diff review are complete.
+

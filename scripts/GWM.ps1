@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Scan', 'Sync')][string]$Mode = 'Scan',
-    [string[]]$Repository,
+    [Alias('Repository')][string[]]$RepositorySelection,
     [string]$OpenRepository,
     [switch]$Initialize,
     [switch]$Help,
@@ -92,7 +92,7 @@ try {
     $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectRoot)
 
     if ($Initialize) {
-        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('Repository') -or $PSBoundParameters.ContainsKey('OpenRepository')) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('RepositorySelection') -or $PSBoundParameters.ContainsKey('OpenRepository')) {
             throw '-Initialize cannot be combined with -Mode, -Repository, or -OpenRepository.'
         }
         $configDirectory = Join-Path $ProjectRoot 'config'
@@ -157,7 +157,7 @@ try {
     # names here so one or many explicit targets behave consistently.
     $repositoryNames = @()
     if ($PSBoundParameters.ContainsKey('Repository')) {
-        foreach ($value in $Repository) {
+        foreach ($value in $RepositorySelection) {
             $repositoryNames += @(([string]$value) -split ',')
         }
     }
@@ -175,9 +175,9 @@ try {
 
     $results = @()
     if ($Mode -eq 'Scan') {
-        foreach ($repository in $selectedRepositories) {
+        foreach ($selectedRepository in $selectedRepositories) {
             try {
-                $result = Get-GwmRepositoryState -Repository $repository
+                $result = Get-GwmRepositoryState -Repository $selectedRepository
                 if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
                 $results += $result
                 Write-Host ("[{0}] {1} ({2})" -f $result.Classification, $result.Name, $result.Branch)
@@ -186,13 +186,13 @@ try {
             catch {
                 $safeError = ConvertTo-GwmSafeLogText -Value $_.Exception.Message
                 $results += [pscustomobject]@{
-                    Name              = $repository.Name
-                    Path              = $repository.Path
+                    Name              = $selectedRepository.Name
+                    Path              = $selectedRepository.Path
                     Classification    = 'FAILED'
                     Reason            = $safeError
                     RecommendedAction = 'Inspect this repository manually and run Scan again.'
                 }
-                Write-Warning ("Failed to inspect {0}: {1}" -f $repository.Name, $safeError)
+                Write-Warning ("Failed to inspect {0}: {1}" -f $selectedRepository.Name, $safeError)
             }
         }
     }

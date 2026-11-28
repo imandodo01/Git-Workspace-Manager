@@ -1,9 +1,17 @@
 function Invoke-GwmCliTest {
     param([string]$ProjectRoot, [string[]]$Arguments)
     $entryPoint = Join-Path $PSScriptRoot '..\scripts\GWM.ps1'
-    $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint -ProjectRoot $ProjectRoot @Arguments 2>&1)
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint -ProjectRoot $ProjectRoot @Arguments 2>&1)
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
     [pscustomobject]@{
-        ExitCode = $LASTEXITCODE
+        ExitCode = $exitCode
         Output = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
     }
 }

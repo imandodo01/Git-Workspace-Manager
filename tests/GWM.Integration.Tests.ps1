@@ -104,9 +104,17 @@ function Invoke-GwmEntryPoint {
         $arguments += '-Repository'
         $arguments += $Repository
     }
-    $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint @arguments 2>&1)
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint @arguments 2>&1)
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
     [pscustomobject]@{
-        ExitCode = $LASTEXITCODE
+        ExitCode = $exitCode
         Output   = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
     }
 }

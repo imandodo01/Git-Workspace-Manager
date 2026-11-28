@@ -157,17 +157,28 @@ function Find-GwmRepositories {
     if (Test-Path -LiteralPath $registryPath -PathType Leaf) {
         $registry = Read-GwmJsonFile -Path $registryPath -Description 'Repository registry'
         foreach ($entry in @($registry.repositories)) {
-            if ($entry.enabled -eq $false) { continue }
-            if ([string]::IsNullOrWhiteSpace([string]$entry.path)) { throw 'Every enabled repository registry entry must define path.' }
-            $candidate = [string]$entry.path
+            $enabledProperty = $entry.PSObject.Properties['enabled']
+            if ($null -ne $enabledProperty -and $enabledProperty.Value -eq $false) { continue }
+
+            $pathProperty = $entry.PSObject.Properties['path']
+            if ($null -eq $pathProperty -or [string]::IsNullOrWhiteSpace([string]$pathProperty.Value)) {
+                throw 'Every enabled repository registry entry must define path.'
+            }
+            $candidate = [string]$pathProperty.Value
             if (-not [System.IO.Path]::IsPathRooted($candidate)) { $candidate = Join-Path $workspace $candidate }
             $candidate = [System.IO.Path]::GetFullPath($candidate)
             if (-not (Test-GwmPathWithinRoot -Path $candidate -Root $workspace)) { throw "Repository path is outside the configured workspace: $candidate" }
             if (-not (Test-Path -LiteralPath $candidate -PathType Container)) { throw "Registered repository directory does not exist: $candidate" }
+
+            $nameProperty = $entry.PSObject.Properties['name']
+            $remoteProperty = $entry.PSObject.Properties['remote']
+            $repositoryName = if ($null -ne $nameProperty -and -not [string]::IsNullOrWhiteSpace([string]$nameProperty.Value)) { [string]$nameProperty.Value } else { Split-Path $candidate -Leaf }
+            $repositoryRemote = if ($null -ne $remoteProperty -and -not [string]::IsNullOrWhiteSpace([string]$remoteProperty.Value)) { [string]$remoteProperty.Value } else { $Configuration.DefaultRemote }
+
             $found += [pscustomobject]@{
-                Name   = if ($entry.name) { [string]$entry.name } else { Split-Path $candidate -Leaf }
+                Name   = $repositoryName
                 Path   = $candidate
-                Remote = if ($entry.remote) { [string]$entry.remote } else { $Configuration.DefaultRemote }
+                Remote = $repositoryRemote
             }
         }
         return @($found | Sort-Object -Property Path -Unique)
