@@ -32,7 +32,7 @@
 
 - PowerShell 7 compatibility remains unverified.
 - The exact Windows OS edition/build and architecture were not separately captured in the M4 closeout.
-- No GitHub Actions workflow or CI result is claimed. The reviewed repository tree contained no `.github` workflow directory.
+- A Windows PowerShell 5.1 / Pester 3.4.0 PR-validation workflow is proposed in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11). Its first GitHub-hosted run passed 100 tests, but the workflow is not yet merged to `main`.
 - The scale measurements are one preliminary run on one machine, not a formal performance guarantee.
 - The portable ZIP smoke test covered Help, Initialize, and Scan from an extracted copy. It did not establish a formal signed installer or a published release.
 
