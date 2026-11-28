@@ -2,7 +2,12 @@ Set-StrictMode -Version 2.0
 
 function Read-GwmJsonFile {
     param([string]$Path, [string]$Description)
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "$Description was not found: $Path" }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        if ($Description -eq 'Settings file') {
+            throw "Settings file was not found: $Path. Run .\Start-GWM.cmd -Initialize, then edit workspace.root."
+        }
+        throw "$Description was not found: $Path"
+    }
     try {
         return ConvertFrom-Json -InputObject (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop) -ErrorAction Stop
     }

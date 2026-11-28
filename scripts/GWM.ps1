@@ -82,6 +82,11 @@ if ([string]::IsNullOrWhiteSpace($scriptPath)) {
 $scriptDirectory = Split-Path -Parent $scriptPath
 if ([string]::IsNullOrWhiteSpace($ProjectRoot)) { $ProjectRoot = Split-Path -Parent $scriptDirectory }
 
+if ($Help) {
+    Show-GwmHelp
+    exit 0
+}
+
 $exitCode = 0
 try {
     $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectRoot)
