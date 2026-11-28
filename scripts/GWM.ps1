@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Scan', 'Sync')][string]$Mode = 'Scan',
+    [string[]]$Repository,
     [string]$ProjectRoot
 )
 
@@ -65,17 +66,20 @@ try {
     $runStartedAt = [DateTimeOffset]::Now
     $configuration = Get-GwmConfiguration -ProjectRoot $ProjectRoot
     $repositories = @(Find-GwmRepositories -Configuration $configuration)
+    # Validate the complete selection before invoking Git for any repository.
+    $selectedRepositories = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names $Repository)
 
     Write-Host ''
     Write-Host 'Git Workspace Manager' -ForegroundColor Cyan
     Write-Host ("Mode: {0}" -f $Mode)
     Write-Host ("Workspace: {0}" -f $configuration.WorkspaceRoot)
     Write-Host ("Repositories discovered: {0}" -f $repositories.Count)
+    Write-Host ("Repositories selected: {0}" -f $selectedRepositories.Count)
     Write-Host ''
 
     $results = @()
     if ($Mode -eq 'Scan') {
-        foreach ($repository in $repositories) {
+        foreach ($repository in $selectedRepositories) {
             try {
                 $result = Get-GwmRepositoryState -Repository $repository
                 if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
@@ -97,7 +101,7 @@ try {
         }
     }
     else {
-        $results = @(Invoke-GwmSyncForRepositories -Repositories $repositories)
+        $results = @(Invoke-GwmSyncForRepositories -Repositories $selectedRepositories)
         foreach ($result in $results) {
             if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
             Write-Host ("[{0}] {1}" -f $result.SyncStatus, $result.Name)
@@ -109,7 +113,7 @@ try {
     }
 
     $runFinishedAt = [DateTimeOffset]::Now
-    $report = New-GwmRunReport -Mode $Mode -WorkspaceRoot $configuration.WorkspaceRoot -Results $results -StartedAt $runStartedAt -FinishedAt $runFinishedAt
+    $report = New-GwmRunReport -Mode $Mode -WorkspaceRoot $configuration.WorkspaceRoot -Results $results -DiscoveredRepositoryCount $repositories.Count -SelectedRepositoryNames @($selectedRepositories | ForEach-Object { [string]$_.Name }) -StartedAt $runStartedAt -FinishedAt $runFinishedAt
 
     $failedCount = [int]$report.Summary.Failed
     $attentionCount = [int]$report.Summary.NeedsAttention

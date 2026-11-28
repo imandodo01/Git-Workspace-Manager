@@ -185,6 +185,41 @@ function Find-GwmRepositories {
     @($found | Sort-Object -Property Path -Unique)
 }
 
+function Resolve-GwmRepositorySelection {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]]$Repositories,
+        [AllowEmptyCollection()][string[]]$Names = @()
+    )
+
+    if (@($Names).Count -eq 0) { return @($Repositories) }
+
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $selected = @()
+    foreach ($name in $Names) {
+        if ([string]::IsNullOrWhiteSpace($name)) {
+            throw 'Repository selection contains an empty name.'
+        }
+        $normalizedName = $name.Trim()
+        if (-not $seen.Add($normalizedName)) {
+            throw "Repository selection contains a duplicate name: $name"
+        }
+
+        $matches = @($Repositories | Where-Object {
+            [string]::Equals([string]$_.Name, $normalizedName, [System.StringComparison]::OrdinalIgnoreCase)
+        })
+        if ($matches.Count -eq 0) {
+            throw "Repository was not found: $name"
+        }
+        if ($matches.Count -gt 1) {
+            throw "Repository name is ambiguous: $name. Give each repository a unique name in config/repositories.json."
+        }
+        $selected += $matches[0]
+    }
+
+    return @($selected)
+}
+
 function Invoke-GwmGit {
     [CmdletBinding()]
     param([string]$RepositoryPath, [string[]]$Arguments)
@@ -507,6 +542,8 @@ function New-GwmRunReport {
         [Parameter(Mandatory = $true)][ValidateSet('Scan', 'Sync')][string]$Mode,
         [Parameter(Mandatory = $true)][string]$WorkspaceRoot,
         [AllowEmptyCollection()][object[]]$Results = @(),
+        [int]$DiscoveredRepositoryCount = -1,
+        [AllowEmptyCollection()][string[]]$SelectedRepositoryNames = @(),
         [Parameter(Mandatory = $true)][DateTimeOffset]$StartedAt,
         [Parameter(Mandatory = $true)][DateTimeOffset]$FinishedAt
     )
@@ -536,6 +573,11 @@ function New-GwmRunReport {
         }
     }
 
+    if ($DiscoveredRepositoryCount -lt 0) { $DiscoveredRepositoryCount = @($Results).Count }
+    if (@($SelectedRepositoryNames).Count -eq 0 -and @($Results).Count -gt 0) {
+        $SelectedRepositoryNames = @($Results | ForEach-Object { [string]$_.Name })
+    }
+
     $durationMs = [int][math]::Max(0, [math]::Round(($FinishedAt - $StartedAt).TotalMilliseconds))
 
     [pscustomobject]@{
@@ -546,6 +588,9 @@ function New-GwmRunReport {
         DurationMs      = $durationMs
         WorkspaceRoot   = $WorkspaceRoot
         RepositoryCount = @($Results).Count
+        DiscoveredRepositoryCount = $DiscoveredRepositoryCount
+        SelectedRepositoryCount = @($Results).Count
+        SelectedRepositoryNames = @($SelectedRepositoryNames)
         Summary         = [pscustomobject]@{
             Updated        = $counts.Updated
             UpToDate       = $counts.UpToDate
@@ -557,4 +602,4 @@ function New-GwmRunReport {
     }
 }
 
-Export-ModuleMember -Function Get-GwmConfiguration, Find-GwmRepositories, Invoke-GwmGit, Get-GwmRepositoryState, Get-GwmStateClassification, ConvertTo-GwmRedactedRemoteUrl, Get-GwmSyncEligibility, Test-GwmRepositoryStateUnchanged, Invoke-GwmFetch, Invoke-GwmFetchForRepositories, Invoke-GwmFastForward, Invoke-GwmSyncForRepositories, New-GwmRunReport
+Export-ModuleMember -Function Get-GwmConfiguration, Find-GwmRepositories, Resolve-GwmRepositorySelection, Invoke-GwmGit, Get-GwmRepositoryState, Get-GwmStateClassification, ConvertTo-GwmRedactedRemoteUrl, Get-GwmSyncEligibility, Test-GwmRepositoryStateUnchanged, Invoke-GwmFetch, Invoke-GwmFetchForRepositories, Invoke-GwmFastForward, Invoke-GwmSyncForRepositories, New-GwmRunReport

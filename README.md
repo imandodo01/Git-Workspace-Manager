@@ -55,6 +55,16 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
    .\Start-GWM.cmd -Mode Sync
    ```
 
+8. Optionally limit Scan or Sync to named repositories:
+
+   ```powershell
+   .\Start-GWM.cmd -Mode Scan -Repository Tymetry
+   .\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma
+   .\Start-GWM.cmd -Mode Sync -Repository Tymetry
+   ```
+
+   Repository names are matched exactly (case-insensitively). Unknown, duplicate, or ambiguous names are rejected before any repository Git operation. Without `-Repository`, GWM processes all discovered repositories.
+
 7. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
 
 Scan is the default and does not fetch or change repositories. It compares local branches with the currently cached upstream tracking refs, so its result can be stale until a Sync fetch occurs. Sync fetches the configured remote and fast-forwards only eligible repositories.

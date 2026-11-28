@@ -88,7 +88,7 @@ Initial implemented modes:
 - **Scan (default):** inspect local state against cached upstream refs; no fetch and no working-tree mutation.
 - **Sync (explicit):** fetch the configured remote and fast-forward eligible repositories only.
 
-Report-only and selective modes remain future work. Command-line syntax: -Mode Scan or -Mode Sync.
+Selective repository execution is supported with `-Repository <name[,name...]>` for both Scan and Sync. Names are exact-match and case-insensitive. Unknown, duplicate, or ambiguous selections are rejected before any repository Git operation. Omitting `-Repository` preserves all-repository behavior. Command-line syntax: `-Mode Scan` or `-Mode Sync`.
 
 ## 7. Non-functional requirements
 
