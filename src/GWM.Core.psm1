@@ -9,7 +9,8 @@ function Read-GwmJsonFile {
         throw "$Description was not found: $Path"
     }
     try {
-        return ConvertFrom-Json -InputObject (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop) -ErrorAction Stop
+        $jsonText = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
+        return ConvertFrom-Json -InputObject $jsonText -ErrorAction Stop
     }
     catch { throw "Unable to read $Description '$Path': $($_.Exception.Message)" }
 }
@@ -55,6 +56,12 @@ function Get-GwmConfiguration {
     $workspaceRoot = [System.IO.Path]::GetFullPath($workspaceRoot)
     if (-not (Test-Path -LiteralPath $workspaceRoot -PathType Container)) {
         throw "Workspace root does not exist or is not a directory: $workspaceRoot. Update workspace.root in config/settings.json to an existing directory."
+    }
+
+    $recursiveDiscoveryProperty = $settings.workspace.PSObject.Properties['recursiveDiscovery']
+    $recursiveDiscovery = if ($null -ne $recursiveDiscoveryProperty) { $recursiveDiscoveryProperty.Value } else { $true }
+    if ($recursiveDiscovery -isnot [bool]) {
+        throw 'workspace.recursiveDiscovery must be a JSON boolean.'
     }
 
     $excluded = @('.git', 'node_modules', 'vendor', '.venv')
@@ -122,7 +129,7 @@ function Get-GwmConfiguration {
     [pscustomobject]@{
         ProjectRoot         = $root
         WorkspaceRoot       = $workspaceRoot
-        RecursiveDiscovery  = if ($null -ne $settings.workspace.recursiveDiscovery) { [bool]$settings.workspace.recursiveDiscovery } else { $true }
+        RecursiveDiscovery  = $recursiveDiscovery
         ExcludedDirectories = $excluded
         DefaultRemote       = $remote
         SyncStrategy        = $strategy
@@ -142,9 +149,32 @@ function Get-GwmConfiguration {
 
 function Test-GwmPathWithinRoot {
     param([string]$Path, [string]$Root)
-    $fullPath = [System.IO.Path]::GetFullPath($Path).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
-    $fullRoot = [System.IO.Path]::GetFullPath($Root).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
-    $fullPath.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $fullRoot = [System.IO.Path]::GetFullPath($Root).TrimEnd('\\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    if (-not $fullPath.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return $false
+    }
+
+    # Lexical containment is not sufficient on Windows: a junction or
+    # symbolic link beneath the trusted root can redirect a path elsewhere.
+    # The configured root itself remains the explicit trust boundary.
+    $current = $fullPath
+    while ($current.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if (Test-Path -LiteralPath $current) {
+            $item = Get-Item -LiteralPath $current -Force -ErrorAction Stop
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+                return $false
+            }
+        }
+
+        $parent = [System.IO.Path]::GetDirectoryName($current)
+        if ([string]::IsNullOrEmpty($parent) -or $parent.Equals($Root.TrimEnd('\\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
+            break
+        }
+        $current = $parent
+    }
+
+    return $true
 }
 
 function Find-GwmRepositories {
@@ -195,6 +225,7 @@ function Find-GwmRepositories {
         if (($current -ne $workspace) -and (-not $Configuration.RecursiveDiscovery)) { continue }
         foreach ($directory in @(Get-ChildItem -LiteralPath $current -Directory -Force -ErrorAction SilentlyContinue)) {
             if ($Configuration.ExcludedDirectories -contains $directory.Name) { continue }
+            if (($directory.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { continue }
             $pending.Push($directory.FullName)
         }
     }
