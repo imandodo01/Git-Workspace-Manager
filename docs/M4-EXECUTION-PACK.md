@@ -277,7 +277,7 @@ Capture the exact commit SHA tested and the output from each runtime. If any tes
 
 ## 12. User-run verification results — 2026-11-28
 
-**Exact tested branch HEAD:** `9ea126c8349ff38ebd3770b95b742fbc70fd50b2`  
+**Exact tested branch HEAD:** `9ea126c8349ff38ebd3770b95b742fbc70fd50b2`
 **Environment:** Windows PowerShell 5.1.26100.9818 (Desktop), Pester 3.4.0, Git 2.45.1.windows.1.
 
 ### Full regression suite
