@@ -2,10 +2,39 @@
 param(
     [ValidateSet('Scan', 'Sync')][string]$Mode = 'Scan',
     [string[]]$Repository,
+    [string]$OpenRepository,
+    [switch]$Initialize,
+    [switch]$Help,
     [string]$ProjectRoot
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Show-GwmHelp {
+    Write-Host 'Git Workspace Manager (GWM)'
+    Write-Host ''
+    Write-Host 'Usage:'
+    Write-Host '  .\Start-GWM.cmd [-Mode Scan|Sync] [-Repository <name[,name...]>]'
+    Write-Host '  .\Start-GWM.cmd -Initialize'
+    Write-Host '  .\Start-GWM.cmd -OpenRepository <name>'
+    Write-Host '  .\Start-GWM.cmd -Help'
+    Write-Host ''
+    Write-Host 'Options:'
+    Write-Host '  -Mode             Scan (default, offline/read-only) or Sync (explicit fast-forward-only).'
+    Write-Host '  -Repository       Select one or more exact repository names; case-insensitive.'
+    Write-Host '  -Initialize       Copy the example settings to config/settings.json without overwriting.'
+    Write-Host '  -OpenRepository   Open one explicitly selected repository in VS Code.'
+    Write-Host '  -ProjectRoot      Override the GWM project directory.'
+    Write-Host '  -Help             Show this help without requiring configuration.'
+    Write-Host ''
+    Write-Host 'Examples:'
+    Write-Host '  .\Start-GWM.cmd'
+    Write-Host '  .\Start-GWM.cmd -Mode Sync'
+    Write-Host '  .\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma'
+    Write-Host '  .\Start-GWM.cmd -OpenRepository Tymetry'
+    Write-Host ''
+    Write-Host 'Safety: Scan never fetches. Sync is fast-forward-only and never resets, cleans, stashes, rebases, commits, or pushes.'
+}
 
 function Add-GwmOutputWarning {
     param(
@@ -56,6 +85,42 @@ if ([string]::IsNullOrWhiteSpace($ProjectRoot)) { $ProjectRoot = Split-Path -Par
 $exitCode = 0
 try {
     $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectRoot)
+
+    if ($Initialize) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('Repository') -or $PSBoundParameters.ContainsKey('OpenRepository')) {
+            throw '-Initialize cannot be combined with -Mode, -Repository, or -OpenRepository.'
+        }
+        $configDirectory = Join-Path $ProjectRoot 'config'
+        $templatePath = Join-Path $configDirectory 'settings.example.json'
+        $settingsPath = Join-Path $configDirectory 'settings.json'
+        if (-not [System.IO.File]::Exists($templatePath)) {
+            throw "Settings template was not found: $templatePath"
+        }
+        [void][System.IO.Directory]::CreateDirectory($configDirectory)
+        try {
+            [System.IO.File]::Copy($templatePath, $settingsPath, $false)
+        }
+        catch [System.IO.IOException] {
+            if ([System.IO.File]::Exists($settingsPath)) {
+                throw 'config/settings.json already exists. Initialization will not overwrite it.'
+            }
+            throw
+        }
+        Write-Host 'Created config/settings.json from the example template.'
+        Write-Host 'Edit workspace.root to point to an existing workspace directory before running Scan or Sync.'
+        exit 0
+    }
+
+    $hasOpenRepository = $PSBoundParameters.ContainsKey('OpenRepository')
+    if ($hasOpenRepository) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('Repository')) {
+            throw '-OpenRepository cannot be combined with -Mode or -Repository.'
+        }
+        if ([string]::IsNullOrWhiteSpace($OpenRepository)) {
+            throw '-OpenRepository requires a repository name.'
+        }
+    }
+
     $moduleDirectory = Join-Path $scriptDirectory '..\src'
 
     Import-Module -Name (Join-Path $moduleDirectory 'GWM.Core.psm1') -Force -ErrorAction Stop
@@ -66,6 +131,22 @@ try {
     $runStartedAt = [DateTimeOffset]::Now
     $configuration = Get-GwmConfiguration -ProjectRoot $ProjectRoot
     $repositories = @(Find-GwmRepositories -Configuration $configuration)
+
+    if ($hasOpenRepository) {
+        $target = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names @($OpenRepository))[0]
+        $codeCommand = Get-Command -Name 'code' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -eq $codeCommand) {
+            throw 'VS Code CLI (code) was not found on PATH. Install VS Code or add its command-line launcher, then retry.'
+        }
+        & $codeCommand.Path --new-window $target.Path
+        $codeExitCode = $LASTEXITCODE
+        if ($codeExitCode -ne 0) {
+            throw "VS Code CLI failed to open repository '$($target.Name)' (exit code $codeExitCode)."
+        }
+        Write-Host ("Opened repository in VS Code: {0}" -f $target.Name)
+        exit 0
+    }
+
     # Validate the complete selection before invoking Git for any repository.
     $selectedRepositories = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names $Repository)
 
@@ -295,7 +376,7 @@ catch {
     if (Get-Command ConvertTo-GwmSafeLogText -ErrorAction SilentlyContinue) {
         $safeError = ConvertTo-GwmSafeLogText -Value $safeError
     }
-    [Console]::Error.WriteLine(("GWM {0} failed: {1}" -f $Mode, $safeError))
+    [Console]::Error.WriteLine(("GWM failed: {0}" -f $safeError))
     $exitCode = 2
 }
 
