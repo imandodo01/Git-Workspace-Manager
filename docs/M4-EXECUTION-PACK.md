@@ -221,3 +221,53 @@ The following are source-review findings against baseline `main`. They are not y
 - No PowerShell command or Pester test was executed by the assistant in the user's Windows environment.
 - Do not change repository-boundary semantics until tests establish the intended treatment of junctions, symlinks, and linked worktrees.
 - Any fix must preserve valid Git worktrees and the existing no-destructive-operation policy.
+
+
+## 11. Implementation progress — first hardening batch
+
+**Branch:** `feature/m4-release-hardening`
+**Latest recorded branch commit at this checkpoint:** `31800aea7cf294edf80dcf941a0c67cb7ab11ba9`
+
+Implemented in the current branch (runtime verification pending):
+- Settings and repository-registry JSON are now read explicitly as UTF-8.
+- `workspace.recursiveDiscovery` now rejects non-boolean JSON values instead of coercing them.
+- Workspace containment checks reject existing reparse-point segments beneath the configured workspace for registry paths.
+- Automatic discovery skips reparse-point directories.
+- History retention rechecks that each deletion candidate is still a regular non-reparse-point file immediately before deletion.
+- CLI and integration test helpers now launch the same PowerShell edition as the current Pester host, so a Pester run under PowerShell 7 exercises the entry point under PowerShell 7.
+- Added regression cases for invalid discovery booleans, UTF-8 non-ASCII workspace paths, and junction-based workspace escapes/discovery.
+- Added `tests/Measure-GWM.Scale.ps1` for disposable 10/50/100 repository Scan measurements.
+- Updated README, configuration, security, roadmap, test plan, and compatibility documentation.
+
+### Verification status for this batch
+
+- Source-level review performed on the changed code and test additions.
+- No PowerShell runtime is available in the assistant execution environment; no PowerShell parser, Pester suite, manual Windows scenario, or benchmark was executed by the assistant.
+- The previous 93/93 M3 result is historical evidence only and does not verify this M4 branch.
+- The junction regression test uses Windows `mklink /J`; it must be run on Windows.
+- PowerShell 5.1 and PowerShell 7 results remain pending against the exact branch commit.
+
+### Required next verification
+
+On Windows PowerShell 5.1 / Pester 3.4.0:
+```powershell
+$PSVersionTable
+(Get-Command Invoke-Pester).Source
+Invoke-Pester .\\tests
+git diff --check
+```
+
+On PowerShell 7 with Pester installed:
+```powershell
+$PSVersionTable
+(Get-Command Invoke-Pester).Source
+Invoke-Pester .\\tests
+git diff --check
+```
+
+Run the scale harness separately on at least one runtime:
+```powershell
+.\\tests\\Measure-GWM.Scale.ps1
+```
+
+Capture the exact commit SHA tested and the output from each runtime. If any test fails, retain the full failure output; do not merge or claim M4 verification until the affected issues are fixed and rerun.
