@@ -6,7 +6,7 @@ The repository contains templates only:
 - `config/settings.example.json`
 - `config/repositories.example.json`
 
-Create the settings file with ` .\\Start-GWM.cmd -Initialize `, or copy the example manually. Initialization never overwrites an existing `config/settings.json`. Then edit `workspace.root` to an existing workspace directory.
+Create the settings file with `./Start-GWM.cmd -Initialize`, or copy the example manually. Initialization never overwrites an existing `config/settings.json`. Then edit `workspace.root` to an existing workspace directory.
 
 The optional local repository registry is `config/repositories.json`.
 

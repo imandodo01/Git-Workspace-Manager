@@ -40,7 +40,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 ## Quick start
 
 1. Clone the repository's `main` branch.
-2. Run ` .\\Start-GWM.cmd -Initialize ` to create `config/settings.json` from the example template. This command never overwrites an existing settings file.
+2. Run `./Start-GWM.cmd -Initialize` to create `config/settings.json` from the example template. This command never overwrites an existing settings file.
 3. Set `workspace.root` to an existing workspace directory.
 4. Leave `config/repositories.json` absent to use discovery mode; create it only when you want an explicit repository list.
 5. Run a local-only scan:

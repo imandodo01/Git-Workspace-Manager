@@ -138,7 +138,8 @@ try {
     $repositories = @(Find-GwmRepositories -Configuration $configuration)
 
     if ($hasOpenRepository) {
-        $target = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names @($OpenRepository))[0]
+        $openTargets = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names @($OpenRepository))
+        $target = $openTargets[0]
         $codeCommand = Get-Command -Name 'code' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($null -eq $codeCommand) {
             throw 'VS Code CLI (code) was not found on PATH. Install VS Code or add its command-line launcher, then retry.'

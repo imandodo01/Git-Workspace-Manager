@@ -54,7 +54,7 @@ function Get-GwmConfiguration {
     if (-not [System.IO.Path]::IsPathRooted($workspaceRoot)) { $workspaceRoot = Join-Path $root $workspaceRoot }
     $workspaceRoot = [System.IO.Path]::GetFullPath($workspaceRoot)
     if (-not (Test-Path -LiteralPath $workspaceRoot -PathType Container)) {
-        throw "Workspace root does not exist or is not a directory: $workspaceRoot"
+        throw "Workspace root does not exist or is not a directory: $workspaceRoot. Update workspace.root in config/settings.json to an existing directory."
     }
 
     $excluded = @('.git', 'node_modules', 'vendor', '.venv')
