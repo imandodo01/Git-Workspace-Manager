@@ -1,0 +1,50 @@
+name: Windows PowerShell Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.ps1'
+      - '**.psm1'
+      - '**.psd1'
+      - 'tests/**'
+      - 'Start-GWM.cmd'
+      - '.github/workflows/windows-pester.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-pester-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pester:
+    name: Pester 3.4.0 (Windows PowerShell 5.1)
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Pester 3.4.0
+        shell: powershell
+        run: |
+          $pester = Get-Module -ListAvailable -Name Pester |
+            Where-Object { $_.Version -eq [version]'3.4.0' } |
+            Select-Object -First 1
+
+          if (-not $pester) {
+            Install-Module -Name Pester -RequiredVersion 3.4.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          }
+
+          Import-Module Pester -RequiredVersion 3.4.0 -Force
+          Get-Module Pester | Select-Object Name, Version
+
+      - name: Run test suite
+        shell: powershell
+        run: |
+          Import-Module Pester -RequiredVersion 3.4.0 -Force
+          Invoke-Pester -Path .\tests -EnableExit

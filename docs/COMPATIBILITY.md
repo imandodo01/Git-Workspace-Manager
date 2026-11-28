@@ -17,7 +17,7 @@
 | PowerShell | Windows PowerShell 5.1 minimum | 5.1.26100.9818 | 100 Pester tests passed, 0 failed on tested branch HEAD `549b5001ebc02e1bb0c7be620bcc20e442afd06b`; Pester 3.4.0 | Verified on this M4 code/test revision |
 | PowerShell | PowerShell 7 | Not tested | No PowerShell 7 runtime was available in the user's test environment | Unverified; no support claim |
 | Git for Windows | Installed Git CLI on PATH | 2.45.1.windows.1 | Recorded in the M4 test environment | Verified as the Git version present during the test session |
-| Pester | Test-only dependency | 3.4.0 | 100 full-suite tests passed; packaging file contributed 4 passing tests | Verified with Windows PowerShell 5.1 |
+| Pester | Test-only dependency | 3.4.0 | 100 full-suite tests passed locally and in GitHub Actions PR run #46160218506 | Verified with Windows PowerShell 5.1 |
 | VS Code CLI | Optional; used only for explicit `-OpenRepository` | Exact version not recorded | M3 manual VS Code opening check passed | Optional integration; exact version not part of M4 gate |
 
 ## Verification rules
@@ -32,7 +32,7 @@
 
 - PowerShell 7 compatibility remains unverified.
 - The exact Windows OS edition/build and architecture were not separately captured in the M4 closeout.
-- No GitHub Actions workflow or CI result is claimed. The reviewed repository tree contained no `.github` workflow directory.
+- A Windows PowerShell 5.1 / Pester 3.4.0 PR-validation workflow is proposed in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11). Its first GitHub-hosted run passed 100 tests, but the workflow is not yet merged to `main`.
 - The scale measurements are one preliminary run on one machine, not a formal performance guarantee.
 - The portable ZIP smoke test covered Help, Initialize, and Scan from an extracted copy. It did not establish a formal signed installer or a published release.
 
@@ -45,11 +45,12 @@
 | Diff check | Clean | `git diff --check main...HEAD` completed cleanly |
 | Portable package | Rebuilt and smoke-tested | Extracted-package Help, Initialize, and Scan succeeded; HTML, JSON, and log artifacts generated |
 | PowerShell 7 | Not tested | Runtime unavailable in the user's test environment |
-| CI | Not run / not configured | No repository GitHub Actions workflow was present in the reviewed tree |
+| GitHub Actions PR validation | Passed (first run) | Run #46160218506 on PR #11; Windows PowerShell 5.1 / Pester 3.4.0; 100 passed, 0 failed, 0 skipped. Workflow is still proposed in the PR and not merged to `main`. |
 
 ## Change history
 
 | Date | Change | Evidence / reason |
 |---|---|---|
 | 2026-11-28 | Initial M4 matrix | Established explicit distinction between target and tested environments |
-| 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 / CI limitations |
+| 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 limitation |
+| 2026-11-28 | Initial CI validation | Added PR #11 workflow; first hosted Windows PowerShell 5.1 run passed 100/100 tests. Workflow merge remains pending; `actions/checkout@v4` emitted a non-blocking Node.js 20 deprecation warning. |
