@@ -17,7 +17,7 @@
 | PowerShell | Windows PowerShell 5.1 minimum | 5.1.26100.9818 | 100 Pester tests passed, 0 failed on tested branch HEAD `549b5001ebc02e1bb0c7be620bcc20e442afd06b`; Pester 3.4.0 | Verified on this M4 code/test revision |
 | PowerShell | PowerShell 7 | Not tested | No PowerShell 7 runtime was available in the user's test environment | Unverified; no support claim |
 | Git for Windows | Installed Git CLI on PATH | 2.45.1.windows.1 | Recorded in the M4 test environment | Verified as the Git version present during the test session |
-| Pester | Test-only dependency | 3.4.0 | 100 full-suite tests passed; packaging file contributed 4 passing tests | Verified with Windows PowerShell 5.1 |
+| Pester | Test-only dependency | 3.4.0 | 100 full-suite tests passed locally and in GitHub Actions PR run #46160218506 | Verified with Windows PowerShell 5.1 |
 | VS Code CLI | Optional; used only for explicit `-OpenRepository` | Exact version not recorded | M3 manual VS Code opening check passed | Optional integration; exact version not part of M4 gate |
 
 ## Verification rules
