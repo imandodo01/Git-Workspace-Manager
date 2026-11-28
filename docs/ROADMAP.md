@@ -11,28 +11,27 @@ The delivery plan uses four product milestones. M1 is complete. M2 is the active
 | Milestone | Status | Outcome | Scope | Exit condition |
 |---|---|---|---|---|
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
-| M2 — Reporting & Observability | In progress; CLI integration pending | Reports and run history are useful, inspectable, and safe | Stable report contract, HTML reports, JSON/HTML history, retention, structured local logs, redaction and output security | Integrated Scan/Sync output pipeline, output failure handling, and acceptance checks pass on supported PowerShell |
+| M2 — Reporting & Observability | Implementation, automated verification, and manual offline HTML inspection complete; final commit pending | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | Full local Pester suite passes; offline HTML inspection and final acceptance review are recorded |
+
 | M3 — Workflow & Usability | Planned | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
 | M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
 
 ## M2 implementation snapshot
 
-Implemented and locally verified in the current feature branch:
-- M2-A shared versioned report envelope and contract tests.
-- M2-B standalone self-contained HTML renderer and renderer unit tests.
-- M2-C output-path resolution, immutable history artifacts, atomic latest-artifact helper, and history retention.
-- M2-D structured NDJSON logging, redaction, disabled-logging behavior, and chronological retention.
-- M2-E1 reporting/logging configuration normalization and validation.
+The M2 output pipeline is integrated into `scripts/GWM.ps1` for both Scan and Sync:
+- M2-A: shared versioned report envelope with stable summary counts and preserved repository-level outcomes.
+- M2-B: self-contained HTML rendering from the same report object used for JSON.
+- M2-C: latest JSON/HTML artifacts, immutable timestamped history, atomic latest writes, and constrained retention.
+- M2-D: per-run UTF-8 NDJSON logs, allowlisted event fields, secret redaction, disabled-logging behavior, and retention.
+- M2-E1: reporting/logging configuration defaults, normalization, and validation.
+- M2-E2/E3: CLI integration, output failure isolation, and exit-code precedence are implemented and covered by integration tests.
 
-The user-reported full-suite checkpoints progressed through 45, 51, 60, 67, and 72 passing tests, with zero failures at each reported checkpoint. The latest 72-test output did not include exact PowerShell/Pester versions.
+Latest user-reported verification on Windows PowerShell 5.1 / Pester 3.4.0:
+- `Invoke-Pester .\tests\GWM.Integration.Tests.ps1`: 22 passed, 0 failed.
+- `Invoke-Pester .\tests`: 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive.
+- `git diff --check`: no output (clean).
 
-Not yet complete:
-- M2-E2: integrate the modules into `scripts/GWM.ps1`.
-- M2-E3: define and test exit-code precedence and end-to-end artifact failure behavior.
-- M2-E4: final docs/security/regression review and manual output checks.
-- Browser verification of generated HTML in offline conditions.
-
-The helper modules being implemented does not mean their output pipeline is available through the user-facing CLI.
+Scan and Sync HTML were manually inspected offline; no external dependencies were observed. Empty-result behavior was not explicitly verified. No CI result is claimed for this local checkpoint. See [M2 Closeout](M2-CLOSEOUT.md) for evidence.
 
 ## Delivery approach
 

@@ -18,21 +18,23 @@ Launcher (CMD) / PowerShell entry point
            Scan         Sync
             |            |
       Git Inspection  Fetch + Inspection
-            |            |
-       Repository Results + Shared Run Report Envelope
-                            |
-              +-------------+------------------+
-              |             |                  |
-          JSON output   HTML renderer       Run history
-          (legacy CLI)  (standalone module) (standalone module)
-                                               |
-                                        Retention helpers
-
-                         Operational logging
-                         (standalone module)
+              \       /
+        Repository Results
+                  |
+       Shared Run Report Envelope
+                  |
+       +----------+-----------+----------------+
+       |          |           |                |
+   Latest JSON  Latest HTML  History       NDJSON Log
+   (required)   (optional)   (optional)     (optional)
+       |          |           |                |
+       +----------+-----------+----------------+
+                  |
+          Terminal Summary
+          + Exit Code
 ```
 
-**Integration boundary:** the report, HTML, history, logging, and normalized configuration helpers exist on the M2 feature branch. They are not yet connected as a complete output pipeline in `scripts/GWM.ps1`. The current entry point still serializes the shared report envelope to the legacy latest JSON path directly. Do not infer CLI availability from module availability.
+**Integration status:** the report, HTML, history, logging, and normalized configuration modules are integrated into `scripts/GWM.ps1` for both Scan and Sync. The same normalized report envelope is used for JSON and HTML. Required latest JSON failures and optional artifact warnings are handled by the documented exit-code contract.
 
 ### Entry point
 - `Start-GWM.cmd`: double-click launcher.
@@ -41,8 +43,8 @@ Launcher (CMD) / PowerShell entry point
 ### Configuration
 - Loads local settings and repository registry.
 - Applies documented defaults.
-- Validates schema, workspace, and reporting/logging settings before repository operations.
-- Normalizes reporting and logging settings for future M2 CLI integration.
+- Validates workspace, Git, reporting, and logging settings before repository operations.
+- Normalizes reporting/logging formats, paths, enablement, and retention settings for the CLI pipeline.
 - Does not store credentials.
 
 ### Repository discovery and registry
@@ -72,15 +74,16 @@ Launcher (CMD) / PowerShell entry point
 - The model preserves original repository-level status values and separates output warnings from repository outcomes.
 
 ### Reporting modules
-- `src/GWM.Reporting.psm1` provides `New-GwmHtmlReport`, a standalone self-contained HTML renderer with embedded CSS and HTML-encoded dynamic values.
+- `src/GWM.Reporting.psm1` provides `New-GwmHtmlReport`, a self-contained HTML renderer with embedded CSS and HTML-encoded dynamic values.
 - `src/GWM.History.psm1` provides canonical output-directory resolution, timestamped immutable history artifacts, atomic latest-artifact writes, and constrained retention.
-- These modules accept normalized report data or serialized content; they do not decide Git eligibility or alter repository state.
-- The current CLI has not yet wired these modules into Scan/Sync execution.
+- `scripts/GWM.ps1` writes `latest-scan.json` / `latest-sync.json` as required outputs and writes matching HTML files when `html` is enabled.
+- When history is enabled, JSON and configured HTML artifacts are stored under `<reporting.outputDirectory>/history`.
+- Output helpers do not decide Git eligibility or alter repository state.
 
 ### Operational logging
-- `src/GWM.Logging.psm1` provides per-run UTF-8 NDJSON logging, allowlisted event fields, redaction, and bounded retention.
-- Disabled logging returns without creating a log directory or file.
-- Logging and retention failures are returned as structured results/warnings for a future CLI caller; current CLI integration remains pending.
+- `src/GWM.Logging.psm1` provides per-run UTF-8 NDJSON logs, allowlisted event fields, redaction, and bounded retention.
+- Logging is enabled by default; disabled logging returns without creating a log directory or file.
+- Logging and retention failures are surfaced as output warnings and do not alter repository outcomes.
 
 ### VS Code integration
 - Optional integration through the `code` CLI is a future M3 capability.
@@ -91,7 +94,7 @@ Launcher (CMD) / PowerShell entry point
 
 Scan performs local inspection only and never fetches. Sync parses and validates configuration before any network operation, validates repository paths, and captures local state. Invalid repositories are failed; detached HEAD and branches without an upstream are classified as needing attention before fetch. Remaining repositories fetch the configured remote, recalculate divergence, and only update a clean attached branch with a valid upstream and behind-only relationship. The update uses fast-forward-only semantics and final state is verified and recorded.
 
-The M2 output design consumes the resulting repository data through one shared report envelope. JSON and HTML should be rendered from that same object. History and logging are secondary artifact concerns and must not change repository eligibility or rewrite repository outcomes. CLI integration must define how required latest JSON failures and secondary HTML/history/log failures affect process exit status.
+Both modes pass their repository results to one shared report envelope. JSON and HTML are generated from that same normalized object. Latest JSON is required; HTML, timestamped history, and logs are optional outputs. Output failures are added to `OutputWarnings` and do not rewrite repository-level statuses. Required latest JSON failure results in exit code 2; optional output warnings result in exit code 1 unless exit code 2 already applies.
 
 ## 4. Failure isolation
 

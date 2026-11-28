@@ -22,10 +22,10 @@ GWM runs locally and invokes the installed Git CLI. It does not require a server
 ## 4. HTML and JSON reports
 
 - HTML-encode dynamic Git-, filesystem-, and configuration-derived values for their HTML context.
-- The standalone renderer uses embedded CSS and no external resources or JavaScript.
-- Ensure JSON serialization is standards-compliant.
-- Avoid collecting repository file contents; report paths and status metadata only.
-- The renderer is a helper module; CLI generation and offline browser behavior still require M2 integration/manual verification.
+- Generated HTML includes embedded CSS and no external scripts, stylesheets, analytics, images, or JavaScript dependencies; it is designed to work offline.
+- JSON serialization uses the shared versioned report envelope consumed by both JSON and HTML output.
+- Avoid collecting repository file contents; reports contain paths and status metadata only.
+- The CLI integration tests verify report generation and output failure handling. Scan and Sync HTML were also manually inspected offline; no external dependencies were observed.
 
 ## 5. Output path and filesystem safety
 
@@ -38,17 +38,17 @@ GWM runs locally and invokes the installed Git CLI. It does not require a server
 
 ## 6. Logs and data minimization
 
-- Store local logs and reports under the GWM directory by default.
+- Store local logs and reports under the GWM project directory by default.
 - Ignore local configuration, reports, and logs in Git.
-- The logging helper writes UTF-8 NDJSON and serializes only an allowlist of operational fields: timestamp, run ID, mode, event, repository display name, sanitized error, and known summary counts.
+- The CLI writes one UTF-8 NDJSON log per run when logging is enabled. Entries use an allowlist of operational fields: timestamp, run ID, mode, event, repository display name, sanitized error, and known summary counts.
 - Arbitrary event properties, process arguments, environment variables, and file contents are not serialized.
 - URL user-info and sensitive query values are redacted using the Core helper; common secret assignments and Bearer values are additionally redacted.
 - Disabled logging returns without resolving or creating the log directory.
-- Retention count zero disables pruning. Logging/history retention failures are returned as warnings/results to the caller.
-- CLI integration must surface output failures without changing repository eligibility or hiding repository-level failures.
+- Logging retention defaults to 30 GWM-owned log files across Scan and Sync; zero disables pruning.
+- Logging/history retention failures are surfaced as output warnings and do not change repository eligibility or hide repository-level failures.
 
 ## 7. Operational safety
 
-GWM must not perform destructive Git operations or rewrite history. A failed or ambiguous state results in a report and manual intervention, not an attempted repair.
+GWM must not perform destructive Git operations or rewrite history. A failed or ambiguous repository state results in a report and manual intervention, not an attempted repair.
 
-The M2 artifact safeguards reduce unintended filesystem effects, but they do not replace end-to-end integration tests. M2-E2/E3 must verify output failure isolation and exit-code behavior before the output pipeline is considered accepted.
+The M2 CLI integration preserves the M1 safety boundary: Scan remains offline/read-only; Sync remains explicit and fast-forward-only. Latest JSON is required. HTML, history, and logs are optional outputs; their failures are visible as warnings and reflected in the exit code without rewriting repository-level results. The full local Pester suite has passed at the current checkpoint; manual offline-browser inspection of Scan and Sync reports passed; empty-result behavior was not explicitly verified.

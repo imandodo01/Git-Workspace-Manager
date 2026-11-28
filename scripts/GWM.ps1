@@ -86,10 +86,10 @@ try {
             catch {
                 $safeError = ConvertTo-GwmSafeLogText -Value $_.Exception.Message
                 $results += [pscustomobject]@{
-                    Name = $repository.Name
-                    Path = $repository.Path
-                    Classification = 'FAILED'
-                    Reason = $safeError
+                    Name              = $repository.Name
+                    Path              = $repository.Path
+                    Classification    = 'FAILED'
+                    Reason            = $safeError
                     RecommendedAction = 'Inspect this repository manually and run Scan again.'
                 }
                 Write-Warning ("Failed to inspect {0}: {1}" -f $repository.Name, $safeError)
@@ -128,17 +128,17 @@ try {
         $status = if ($Mode -eq 'Scan') { [string]$result.Classification } else { [string]$result.SyncStatus }
         if ($status -eq 'FAILED' -or $status -eq 'NEEDS_ATTENTION') {
             $events += [pscustomobject]@{
-                Timestamp = [DateTimeOffset]::Now.ToString('o')
-                Event = if ($status -eq 'FAILED') { 'RepositoryFailed' } else { 'RepositoryNeedsAttention' }
+                Timestamp  = [DateTimeOffset]::Now.ToString('o')
+                Event      = if ($status -eq 'FAILED') { 'RepositoryFailed' } else { 'RepositoryNeedsAttention' }
                 Repository = [string]$result.Name
-                Error = [string]$result.Reason
+                Error      = [string]$result.Reason
             }
         }
     }
     $events += [pscustomobject]@{
         Timestamp = [DateTimeOffset]::Now.ToString('o')
-        Event = 'RunCompleted'
-        Counts = $report.Summary
+        Event     = 'RunCompleted'
+        Counts    = $report.Summary
     }
 
     $loggingResult = Write-GwmRunLog -ProjectRoot $ProjectRoot -Report $report -Events $events -Enabled $configuration.Logging.Enabled -RelativePath $configuration.Logging.Path -RetentionCount $configuration.Logging.RetentionCount

@@ -69,7 +69,14 @@ function Get-GwmConfiguration {
     $reportPath = Get-GwmRelativeOutputPath -Value $reportPath -SettingName 'reporting.outputDirectory' -ProjectRoot $root
 
     $formatsProperty = $reporting.PSObject.Properties['formats']
-    $formats = if ($null -ne $formatsProperty -and $null -ne $formatsProperty.Value) { @($formatsProperty.Value) } else { @('json', 'html') }
+    $formats = @(
+        if ($null -ne $formatsProperty -and $null -ne $formatsProperty.Value) {
+            $formatsProperty.Value
+        }
+        else {
+            'json', 'html'
+        }
+    )
     if ($formats.Count -eq 0) { throw 'reporting.formats must include json.' }
     $normalizedFormats = @()
     foreach ($format in $formats) {
@@ -108,21 +115,21 @@ function Get-GwmConfiguration {
     }
 
     [pscustomobject]@{
-        ProjectRoot = $root
-        WorkspaceRoot = $workspaceRoot
-        RecursiveDiscovery = if ($null -ne $settings.workspace.recursiveDiscovery) { [bool]$settings.workspace.recursiveDiscovery } else { $true }
+        ProjectRoot         = $root
+        WorkspaceRoot       = $workspaceRoot
+        RecursiveDiscovery  = if ($null -ne $settings.workspace.recursiveDiscovery) { [bool]$settings.workspace.recursiveDiscovery } else { $true }
         ExcludedDirectories = $excluded
-        DefaultRemote = $remote
-        SyncStrategy = $strategy
-        Reporting = [pscustomobject]@{
+        DefaultRemote       = $remote
+        SyncStrategy        = $strategy
+        Reporting           = [pscustomobject]@{
             OutputDirectory = $reportPath
-            Formats = @($normalizedFormats)
-            KeepHistory = $keepHistory
-            RetentionCount = [int]$reportRetention
+            Formats         = @($normalizedFormats)
+            KeepHistory     = $keepHistory
+            RetentionCount  = [int]$reportRetention
         }
-        Logging = [pscustomobject]@{
-            Enabled = $logEnabled
-            Path = $logPath
+        Logging             = [pscustomobject]@{
+            Enabled        = $logEnabled
+            Path           = $logPath
             RetentionCount = [int]$logRetention
         }
     }
@@ -153,8 +160,8 @@ function Find-GwmRepositories {
             if (-not (Test-GwmPathWithinRoot -Path $candidate -Root $workspace)) { throw "Repository path is outside the configured workspace: $candidate" }
             if (-not (Test-Path -LiteralPath $candidate -PathType Container)) { throw "Registered repository directory does not exist: $candidate" }
             $found += [pscustomobject]@{
-                Name = if ($entry.name) { [string]$entry.name } else { Split-Path $candidate -Leaf }
-                Path = $candidate
+                Name   = if ($entry.name) { [string]$entry.name } else { Split-Path $candidate -Leaf }
+                Path   = $candidate
                 Remote = if ($entry.remote) { [string]$entry.remote } else { $Configuration.DefaultRemote }
             }
         }
@@ -166,7 +173,7 @@ function Find-GwmRepositories {
     while ($pending.Count -gt 0) {
         $current = $pending.Pop()
         if (Test-Path -LiteralPath (Join-Path $current '.git')) {
-            $found += [pscustomobject]@{ Name=(Split-Path $current -Leaf); Path=$current; Remote=$Configuration.DefaultRemote }
+            $found += [pscustomobject]@{ Name = (Split-Path $current -Leaf); Path = $current; Remote = $Configuration.DefaultRemote }
             continue
         }
         if (($current -ne $workspace) -and (-not $Configuration.RecursiveDiscovery)) { continue }
@@ -193,7 +200,7 @@ function Invoke-GwmGit {
     finally {
         $ErrorActionPreference = $previousErrorActionPreference
     }
-    [pscustomobject]@{ ExitCode=$exitCode; Output=(@($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Trim() }
+    [pscustomobject]@{ ExitCode = $exitCode; Output = (@($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Trim() }
 }
 
 function ConvertTo-GwmRedactedRemoteUrl {
@@ -214,14 +221,14 @@ function Get-GwmSyncEligibility {
     [CmdletBinding()]
     param([Parameter(Mandatory = $true)]$State)
 
-    if (-not $State.IsRepository) { return [pscustomobject]@{ Eligible=$false; Reason='Not a valid Git working tree.' } }
-    if ($State.Detached -or [string]::IsNullOrWhiteSpace([string]$State.Branch)) { return [pscustomobject]@{ Eligible=$false; Reason='HEAD is detached.' } }
-    if ([string]::IsNullOrWhiteSpace([string]$State.Upstream)) { return [pscustomobject]@{ Eligible=$false; Reason='No unambiguous upstream is configured.' } }
-    if ($State.IsDirty -or @($State.StatusLines).Count -gt 0) { return [pscustomobject]@{ Eligible=$false; Reason='Working tree or index is not clean.' } }
-    if ($null -eq $State.Ahead -or $null -eq $State.Behind) { return [pscustomobject]@{ Eligible=$false; Reason='Upstream divergence is unknown.' } }
-    if ($State.Ahead -gt 0) { return [pscustomobject]@{ Eligible=$false; Reason='Local branch contains commits not present upstream.' } }
-    if ($State.Behind -le 0) { return [pscustomobject]@{ Eligible=$false; Reason='Local branch is not strictly behind upstream.' } }
-    [pscustomobject]@{ Eligible=$true; Reason='Clean attached branch is strictly behind its upstream.' }
+    if (-not $State.IsRepository) { return [pscustomobject]@{ Eligible = $false; Reason = 'Not a valid Git working tree.' } }
+    if ($State.Detached -or [string]::IsNullOrWhiteSpace([string]$State.Branch)) { return [pscustomobject]@{ Eligible = $false; Reason = 'HEAD is detached.' } }
+    if ([string]::IsNullOrWhiteSpace([string]$State.Upstream)) { return [pscustomobject]@{ Eligible = $false; Reason = 'No unambiguous upstream is configured.' } }
+    if ($State.IsDirty -or @($State.StatusLines).Count -gt 0) { return [pscustomobject]@{ Eligible = $false; Reason = 'Working tree or index is not clean.' } }
+    if ($null -eq $State.Ahead -or $null -eq $State.Behind) { return [pscustomobject]@{ Eligible = $false; Reason = 'Upstream divergence is unknown.' } }
+    if ($State.Ahead -gt 0) { return [pscustomobject]@{ Eligible = $false; Reason = 'Local branch contains commits not present upstream.' } }
+    if ($State.Behind -le 0) { return [pscustomobject]@{ Eligible = $false; Reason = 'Local branch is not strictly behind upstream.' } }
+    [pscustomobject]@{ Eligible = $true; Reason = 'Clean attached branch is strictly behind its upstream.' }
 }
 
 function Test-GwmRepositoryStateUnchanged {
@@ -247,7 +254,7 @@ function Invoke-GwmFetch {
 
     $remote = [string]$Repository.Remote
     if ($remote -notmatch '^[A-Za-z0-9._-]+$') {
-        return [pscustomobject]@{ Success=$false; Remote=$remote; Output='Configured remote name is invalid.'; ExitCode=2 }
+        return [pscustomobject]@{ Success = $false; Remote = $remote; Output = 'Configured remote name is invalid.'; ExitCode = 2 }
     }
 
     $urlResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('remote', 'get-url', $remote)
@@ -259,11 +266,11 @@ function Invoke-GwmFetch {
         $output = $output.Replace($remoteUrl, $safeUrl)
     }
     [pscustomobject]@{
-        Success=($fetchResult.ExitCode -eq 0)
-        Remote=$remote
-        RemoteUrl=ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $remoteUrl
-        Output=$output
-        ExitCode=$fetchResult.ExitCode
+        Success   = ($fetchResult.ExitCode -eq 0)
+        Remote    = $remote
+        RemoteUrl = ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $remoteUrl
+        Output    = $output
+        ExitCode  = $fetchResult.ExitCode
     }
 }
 
@@ -276,24 +283,24 @@ function Invoke-GwmFetchForRepositories {
         try {
             $fetch = Invoke-GwmFetch -Repository $repository
             $results += [pscustomobject]@{
-                Name=$repository.Name
-                Path=$repository.Path
-                FetchStatus=if ($fetch.Success) { 'FETCHED' } else { 'FAILED' }
-                Remote=$fetch.Remote
-                RemoteUrl=$fetch.RemoteUrl
-                ExitCode=$fetch.ExitCode
-                Reason=$fetch.Output
+                Name        = $repository.Name
+                Path        = $repository.Path
+                FetchStatus = if ($fetch.Success) { 'FETCHED' } else { 'FAILED' }
+                Remote      = $fetch.Remote
+                RemoteUrl   = $fetch.RemoteUrl
+                ExitCode    = $fetch.ExitCode
+                Reason      = $fetch.Output
             }
         }
         catch {
             $results += [pscustomobject]@{
-                Name=$repository.Name
-                Path=$repository.Path
-                FetchStatus='FAILED'
-                Remote=[string]$repository.Remote
-                RemoteUrl=$null
-                ExitCode=$null
-                Reason=(ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $_.Exception.Message)
+                Name        = $repository.Name
+                Path        = $repository.Path
+                FetchStatus = 'FAILED'
+                Remote      = [string]$repository.Remote
+                RemoteUrl   = $null
+                ExitCode    = $null
+                Reason      = (ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $_.Exception.Message)
             }
         }
     }
@@ -302,15 +309,15 @@ function Invoke-GwmFetchForRepositories {
 
 function Get-GwmStateClassification {
     [CmdletBinding()]
-    param([string]$Branch, [bool]$UpstreamAvailable, [string[]]$StatusLines=@(), [Nullable[int]]$Ahead, [Nullable[int]]$Behind)
-    if ([string]::IsNullOrWhiteSpace($Branch)) { return [pscustomobject]@{ Status='NEEDS_ATTENTION'; Reason='Detached HEAD.'; RecommendedAction='Check out the intended local branch in VS Code or Git.' } }
-    if (-not $UpstreamAvailable) { return [pscustomobject]@{ Status='NEEDS_ATTENTION'; Reason='No upstream is configured.'; RecommendedAction='Configure the branch upstream, then scan again.' } }
-    if (@($StatusLines).Count -gt 0) { return [pscustomobject]@{ Status='NEEDS_ATTENTION'; Reason='Working tree contains staged, modified, or untracked files.'; RecommendedAction='Review and safely handle local changes.' } }
-    if ($null -eq $Ahead -or $null -eq $Behind) { return [pscustomobject]@{ Status='UNKNOWN'; Reason='Unable to calculate upstream divergence.'; RecommendedAction='Check Git remote and upstream availability.' } }
-    if ($Ahead -gt 0 -and $Behind -gt 0) { return [pscustomobject]@{ Status='DIVERGED'; Reason='Local and upstream branches have diverged.'; RecommendedAction='Review both histories and resolve manually.' } }
-    if ($Ahead -gt 0) { return [pscustomobject]@{ Status='AHEAD'; Reason='Local branch contains commits not present upstream.'; RecommendedAction='Review local commits before deciding whether to push.' } }
-    if ($Behind -gt 0) { return [pscustomobject]@{ Status='BEHIND'; Reason='Local branch is behind upstream.'; RecommendedAction='A fast-forward may be possible after a fresh fetch and safety re-check.' } }
-    [pscustomobject]@{ Status='UP_TO_DATE'; Reason='Local branch matches upstream.'; RecommendedAction='No action required.' }
+    param([string]$Branch, [bool]$UpstreamAvailable, [string[]]$StatusLines = @(), [Nullable[int]]$Ahead, [Nullable[int]]$Behind)
+    if ([string]::IsNullOrWhiteSpace($Branch)) { return [pscustomobject]@{ Status = 'NEEDS_ATTENTION'; Reason = 'Detached HEAD.'; RecommendedAction = 'Check out the intended local branch in VS Code or Git.' } }
+    if (-not $UpstreamAvailable) { return [pscustomobject]@{ Status = 'NEEDS_ATTENTION'; Reason = 'No upstream is configured.'; RecommendedAction = 'Configure the branch upstream, then scan again.' } }
+    if (@($StatusLines).Count -gt 0) { return [pscustomobject]@{ Status = 'NEEDS_ATTENTION'; Reason = 'Working tree contains staged, modified, or untracked files.'; RecommendedAction = 'Review and safely handle local changes.' } }
+    if ($null -eq $Ahead -or $null -eq $Behind) { return [pscustomobject]@{ Status = 'UNKNOWN'; Reason = 'Unable to calculate upstream divergence.'; RecommendedAction = 'Check Git remote and upstream availability.' } }
+    if ($Ahead -gt 0 -and $Behind -gt 0) { return [pscustomobject]@{ Status = 'DIVERGED'; Reason = 'Local and upstream branches have diverged.'; RecommendedAction = 'Review both histories and resolve manually.' } }
+    if ($Ahead -gt 0) { return [pscustomobject]@{ Status = 'AHEAD'; Reason = 'Local branch contains commits not present upstream.'; RecommendedAction = 'Review local commits before deciding whether to push.' } }
+    if ($Behind -gt 0) { return [pscustomobject]@{ Status = 'BEHIND'; Reason = 'Local branch is behind upstream.'; RecommendedAction = 'A fast-forward may be possible after a fresh fetch and safety re-check.' } }
+    [pscustomobject]@{ Status = 'UP_TO_DATE'; Reason = 'Local branch matches upstream.'; RecommendedAction = 'No action required.' }
 }
 
 function Get-GwmRepositoryState {
@@ -318,7 +325,7 @@ function Get-GwmRepositoryState {
     param([Parameter(Mandatory = $true)]$Repository)
     $inside = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', '--is-inside-work-tree')
     if ($inside.ExitCode -ne 0 -or $inside.Output -ne 'true') {
-        return [pscustomobject]@{ Name=$Repository.Name; Path=$Repository.Path; IsRepository=$false; Classification='INVALID_REPOSITORY'; Reason='Directory is not a Git working tree.' }
+        return [pscustomobject]@{ Name = $Repository.Name; Path = $Repository.Path; IsRepository = $false; Classification = 'INVALID_REPOSITORY'; Reason = 'Directory is not a Git working tree.' }
     }
 
     $branchResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('branch', '--show-current')
@@ -340,14 +347,14 @@ function Get-GwmRepositoryState {
     }
     $classification = Get-GwmStateClassification -Branch $branch -UpstreamAvailable ($upstreamResult.ExitCode -eq 0) -StatusLines $files -Ahead $ahead -Behind $behind
     [pscustomobject]@{
-        Name=$Repository.Name; Path=$Repository.Path; IsRepository=$true
-        Branch=if ($branch) { $branch } else { $null }
-        Detached=[string]::IsNullOrWhiteSpace($branch)
-        Upstream=if ($upstreamResult.ExitCode -eq 0) { $upstreamResult.Output } else { $null }
-        Remote=[string]$Repository.Remote
-        Head=if ($headResult.ExitCode -eq 0) { $headResult.Output } else { $null }
-        StatusLines=@($files); IsDirty=(@($files).Count -gt 0); Ahead=$ahead; Behind=$behind
-        Classification=$classification.Status; Reason=$classification.Reason; RecommendedAction=$classification.RecommendedAction
+        Name = $Repository.Name; Path = $Repository.Path; IsRepository = $true
+        Branch = if ($branch) { $branch } else { $null }
+        Detached = [string]::IsNullOrWhiteSpace($branch)
+        Upstream = if ($upstreamResult.ExitCode -eq 0) { $upstreamResult.Output } else { $null }
+        Remote = [string]$Repository.Remote
+        Head = if ($headResult.ExitCode -eq 0) { $headResult.Output } else { $null }
+        StatusLines = @($files); IsDirty = (@($files).Count -gt 0); Ahead = $ahead; Behind = $behind
+        Classification = $classification.Status; Reason = $classification.Reason; RecommendedAction = $classification.RecommendedAction
     }
 }
 
@@ -365,15 +372,15 @@ function New-GwmSyncResult {
         [AllowNull()][object]$ExitCode
     )
     [pscustomobject]@{
-        SyncStatus=$Status
-        Reason=$Reason
-        RecommendedAction=$RecommendedAction
-        BeforeCommit=$BeforeCommit
-        AfterCommit=$AfterCommit
-        TargetCommit=$TargetCommit
-        Ahead=$Ahead
-        Behind=$Behind
-        ExitCode=$ExitCode
+        SyncStatus        = $Status
+        Reason            = $Reason
+        RecommendedAction = $RecommendedAction
+        BeforeCommit      = $BeforeCommit
+        AfterCommit       = $AfterCommit
+        TargetCommit      = $TargetCommit
+        Ahead             = $Ahead
+        Behind            = $Behind
+        ExitCode          = $ExitCode
     }
 }
 
@@ -461,32 +468,32 @@ function Invoke-GwmSyncForRepositories {
         try {
             $sync = Invoke-GwmFastForward -Repository $repository
             $results += [pscustomobject]@{
-                Name=$repository.Name
-                Path=$repository.Path
-                SyncStatus=$sync.SyncStatus
-                Reason=$sync.Reason
-                RecommendedAction=$sync.RecommendedAction
-                BeforeCommit=$sync.BeforeCommit
-                AfterCommit=$sync.AfterCommit
-                TargetCommit=$sync.TargetCommit
-                Ahead=$sync.Ahead
-                Behind=$sync.Behind
-                ExitCode=$sync.ExitCode
+                Name              = $repository.Name
+                Path              = $repository.Path
+                SyncStatus        = $sync.SyncStatus
+                Reason            = $sync.Reason
+                RecommendedAction = $sync.RecommendedAction
+                BeforeCommit      = $sync.BeforeCommit
+                AfterCommit       = $sync.AfterCommit
+                TargetCommit      = $sync.TargetCommit
+                Ahead             = $sync.Ahead
+                Behind            = $sync.Behind
+                ExitCode          = $sync.ExitCode
             }
         }
         catch {
             $results += [pscustomobject]@{
-                Name=$repository.Name
-                Path=$repository.Path
-                SyncStatus='FAILED'
-                Reason=(ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $_.Exception.Message)
-                RecommendedAction='Inspect this repository manually; other repositories will continue independently.'
-                BeforeCommit=$null
-                AfterCommit=$null
-                TargetCommit=$null
-                Ahead=$null
-                Behind=$null
-                ExitCode=$null
+                Name              = $repository.Name
+                Path              = $repository.Path
+                SyncStatus        = 'FAILED'
+                Reason            = (ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $_.Exception.Message)
+                RecommendedAction = 'Inspect this repository manually; other repositories will continue independently.'
+                BeforeCommit      = $null
+                AfterCommit       = $null
+                TargetCommit      = $null
+                Ahead             = $null
+                Behind            = $null
+                ExitCode          = $null
             }
         }
     }
@@ -505,10 +512,10 @@ function New-GwmRunReport {
     )
 
     $counts = @{
-        Updated = 0
-        UpToDate = 0
+        Updated        = 0
+        UpToDate       = 0
         NeedsAttention = 0
-        Failed = 0
+        Failed         = 0
     }
 
     foreach ($result in @($Results)) {
@@ -532,21 +539,21 @@ function New-GwmRunReport {
     $durationMs = [int][math]::Max(0, [math]::Round(($FinishedAt - $StartedAt).TotalMilliseconds))
 
     [pscustomobject]@{
-        SchemaVersion = '1.0'
-        RunId = [guid]::NewGuid().ToString('N')
-        Mode = $Mode
-        GeneratedAt = $FinishedAt.ToString('o')
-        DurationMs = $durationMs
-        WorkspaceRoot = $WorkspaceRoot
+        SchemaVersion   = '1.0'
+        RunId           = [guid]::NewGuid().ToString('N')
+        Mode            = $Mode
+        GeneratedAt     = $FinishedAt.ToString('o')
+        DurationMs      = $durationMs
+        WorkspaceRoot   = $WorkspaceRoot
         RepositoryCount = @($Results).Count
-        Summary = [pscustomobject]@{
-            Updated = $counts.Updated
-            UpToDate = $counts.UpToDate
+        Summary         = [pscustomobject]@{
+            Updated        = $counts.Updated
+            UpToDate       = $counts.UpToDate
             NeedsAttention = $counts.NeedsAttention
-            Failed = $counts.Failed
+            Failed         = $counts.Failed
         }
-        Results = @($Results)
-        OutputWarnings = @()
+        Results         = @($Results)
+        OutputWarnings  = @()
     }
 }
 

@@ -14,21 +14,34 @@ The following records describe the state when M2 was first planned; they are ret
 - The user confirmed all 41 Pester tests passed on Windows PowerShell 5.1 with Pester 3.4.0.
 - At the planning baseline, Scan and Sync built separate report objects and wrote latest JSON directly. Reporting/logging configuration was not yet normalized by the loader, and HTML/history/logging helpers did not exist.
 
-## Current implementation checkpoint
+## Current implementation checkpoint — 2026-11-28
 
-The current feature branch contains the following implemented work:
+M2-A through M2-E3 are implemented in the current feature branch, including the end-to-end Scan/Sync output pipeline in `scripts/GWM.ps1`.
 
-| Workstream | Implementation | User-reported verification | Remaining boundary |
+| Workstream | Current implementation | Verification evidence | Status |
 |---|---|---|---|
-| M2-A | Shared versioned Scan/Sync report envelope | Full suite: 45 passed, 0 failed | CLI integration is a later E2 task |
-| M2-B | Standalone self-contained HTML renderer | Full suite: 51 passed, 0 failed; browser screenshot reviewed by user | Offline browser verification and CLI integration pending |
-| M2-C | Output path resolver, immutable history, atomic latest writer, retention | Full suite: 60 passed, 0 failed | End-to-end CLI behavior pending |
-| M2-D | Allowlisted UTF-8 NDJSON logging, redaction, disabled mode, chronological retention | Full suite: 67 passed, 0 failed | End-to-end CLI behavior pending |
-| M2-E1 | Reporting/logging configuration normalization and validation | Parser check passed; full suite: 72 passed, 0 failed | Settings are validated but not yet consumed by the CLI pipeline |
+| M2-A | Shared versioned Scan/Sync report envelope and stable summary counts | Contract tests included in full suite | Implemented and verified |
+| M2-B | Self-contained HTML renderer wired into Scan/Sync | Renderer and CLI integration tests included in full suite | Implemented; automated tests passed; manual offline-browser inspection passed for Scan and Sync |
+| M2-C | Latest JSON/HTML, immutable timestamped history, atomic latest writes, constrained retention | History tests and CLI artifact integration tests included in full suite | Implemented and verified |
+| M2-D | Per-run UTF-8 NDJSON logging, allowlisted fields, redaction, disabled mode, retention | Logging tests and CLI integration tests included in full suite | Implemented and verified |
+| M2-E1 | Reporting/logging defaults, normalization, and validation | Configuration tests included in full suite | Implemented and verified |
+| M2-E2 | Reporting, history, and logging modules integrated into the CLI | Integration suite: 22 passed, 0 failed | Implemented and verified |
+| M2-E3 | Required/optional output failure handling and exit-code precedence | Integration cases cover JSON-only mode, disabled history/logging, optional HTML failure, required JSON failure, and repository-failure precedence | Implemented and verified |
+| M2-E4 | Final documentation, security, and regression review | Full suite: 77 passed, 0 failed; final documentation review in progress | Automated verification and manual offline HTML inspection passed; final diff review and commit remain |
 
-The counts above are user-reported full-suite checkpoints at successive branch states; they are not separate test runs performed by this document update. The latest 72-test output did not include exact PowerShell and Pester versions. Do not infer that HTML/history/logging are available from the CLI: `scripts/GWM.ps1` still writes the legacy latest JSON directly.
+The latest results were reported by the user after cleanup of temporary diagnostics:
 
-GitHub reported no CI workflow run or status check for the M1 merge commit. No CI result is claimed for the current M2 feature branch here.
+```text
+Invoke-Pester .\tests\GWM.Integration.Tests.ps1
+Passed: 22 Failed: 0 Skipped: 0 Pending: 0 Inconclusive: 0
+
+Invoke-Pester .\tests
+Passed: 77 Failed: 0 Skipped: 0 Pending: 0 Inconclusive: 0
+```
+
+Environment recorded for this checkpoint: Windows PowerShell 5.1 and Pester 3.4.0. These are user-run results, not tests executed by the documentation author. No CI result is claimed.
+
+The report/log pipeline does not change the M1 Git safety contract: Scan remains offline/read-only; Sync remains explicit and fast-forward-only. M2 is not marked accepted/closed until the generated HTML has been opened and inspected with network access disabled and the final branch diff has been reviewed.
 
 ## In scope
 
@@ -156,13 +169,15 @@ Parallelism is conditional on available contributors/agents and isolated ownersh
 - [ ] PowerShell 7 is tested where available; any compatibility gap is documented.
 - [ ] Example configuration and documentation match implemented behavior.
 
-## Resolved design decisions and remaining integration decisions
+## Resolved design decisions and current acceptance boundary
 
-1. **Output directory semantics — resolved:** reporting/logging paths are relative to ProjectRoot; rooted paths and explicit `.`/`..` segments are rejected. The example uses `reports` and `logs`.
+1. **Output directory semantics — resolved:** reporting/logging paths are relative to ProjectRoot; rooted paths and explicit `.`/`..` segments are rejected. Defaults are `reports` and `logs`.
 2. **Report compatibility — implemented:** Scan and Sync share a versioned envelope, preserve repository result properties, and retain unavailable divergence values as null.
-3. **Retention safety — helper implemented:** history/log pruning is restricted to GWM-owned direct-child filename patterns, with canonical parent checks and revalidation before deletion.
-4. **Logging privacy — helper implemented:** logging uses an allowlist and redacts URL credentials, common secret assignments, and Bearer values.
-5. **Partial output failure — integration decision still open:** define and document exit-code precedence for required latest JSON and secondary HTML/history/log failures before wiring the CLI. Preserve repository results and distinguish output failures from repository-level FAILED statuses.
+3. **History and retention — implemented:** history is stored under `<reporting.outputDirectory>/history`; names include mode, millisecond timestamp, and run ID. Retention is applied separately per mode and format, default 30; zero disables pruning. Latest artifacts are not part of history pruning.
+4. **Logging privacy — implemented:** one UTF-8 NDJSON log is written per run when enabled. Fields are allowlisted and sensitive URL/user-info, common secret assignments, and Bearer values are redacted. Logging retention defaults to 30 files across Scan and Sync; zero disables pruning.
+5. **Output failure semantics — implemented and integration-tested:** latest JSON is required and its failure produces exit code 2. HTML, history, and logging are optional; their failures are surfaced as output warnings and produce exit code 1 unless a repository/required-output failure already requires exit code 2. Repository outcomes remain distinct from output warnings.
+6. **Configuration formats — implemented:** JSON is mandatory; HTML is optional. `keepHistory=false` disables timestamped history, and `logging.enabled=false` causes no log-directory or log-file side effects.
+7. **Acceptance boundary:** Scan and Sync HTML were manually inspected offline. Layout, Unicode, paths, and repository names were readable, with no external dependency observed. Empty-result behavior was not explicitly verified. Final diff review and commit remain.
 
 ## M2 exit gate
 

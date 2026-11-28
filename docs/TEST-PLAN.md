@@ -88,40 +88,36 @@ For the guarded fast-forward executor:
 
 ## 6. M2 verification status — Reporting & Observability
 
-### User-reported automated checkpoints
+### Current user-reported verification checkpoint — 2026-11-28
 
-The following are successive full-suite results reported by the user during M2 development. Each result applies to the branch state tested at that checkpoint, not automatically to later commits.
+The user ran the following commands after removing temporary diagnostic output:
 
-| Checkpoint | Scope added by that stage | Full-suite result |
+| Command | Result | Environment |
 |---|---|---|
-| M2-A | Shared report contract tests | 45 passed, 0 failed, 0 skipped; 64.4 seconds |
-| M2-B | HTML renderer tests | 51 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 64.45 seconds |
-| M2-C | History/path/retention tests | 60 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 62.72 seconds |
-| M2-D | Logging/redaction/retention tests | 67 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 62.47 seconds |
-| M2-E1 | Configuration validation tests | 72 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 64.3 seconds |
+| `Invoke-Pester .\tests\GWM.Integration.Tests.ps1` | 22 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 44.05 seconds | Windows PowerShell 5.1 / Pester 3.4.0 |
+| `Invoke-Pester .\tests` | 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive | Windows PowerShell 5.1 / Pester 3.4.0 |
+| `git diff --check` | No output; no whitespace errors reported | Local feature branch |
 
-A PowerShell parser check was also reported as `Parser OK` after the E1 module-tail repair. The latest 72-test output did not include the exact PowerShell and Pester versions; do not attribute a specific runtime version to that checkpoint without fresh evidence. Earlier M1 evidence is explicitly recorded as Windows PowerShell 5.1 / Pester 3.4.0.
+These are user-reported local results. The assistant did not execute PowerShell/Pester in the user's Windows environment. No CI pass is claimed for this checkpoint.
 
-The assistant did not execute these commands in the user's Windows environment. These are user-reported results. No CI pass is claimed for the current M2 branch.
+### CLI integration coverage
 
-### Module-level test coverage now present
+`tests/GWM.Integration.Tests.ps1` now exercises the integrated Scan/Sync output pipeline, including:
+- Scan remains offline and does not fetch or update the working branch.
+- Sync performs a verified fast-forward update only when eligible.
+- Default latest JSON, history, HTML, and per-run log artifacts are written from one run envelope.
+- JSON-only reporting works with history and logging disabled and creates no unwanted HTML/history/log artifacts.
+- Optional HTML output failure returns exit code 1 while preserving repository results.
+- Required latest JSON failure returns exit code 2 and preserves the repository result and unrelated sentinel file.
+- Repository failure exit code 2 takes precedence over an optional HTML output warning.
 
-- `tests/GWM.ReportingContract.Tests.ps1`: shared report envelope and summary contract.
-- `tests/GWM.Reporting.Tests.ps1`: HTML structure, hostile-text encoding, empty state, Unicode/long paths, write failure, and invalid envelope.
-- `tests/GWM.History.Tests.ps1`: history naming, immutable writes, atomic latest output, path boundaries, and constrained retention.
-- `tests/GWM.Logging.Tests.ps1`: enabled/disabled logging, redaction, allowlisted event data, and cross-mode chronological retention.
-- `tests/GWM.Configuration.Tests.ps1`: defaults, normalized settings, path boundaries, supported formats, strict booleans, and retention validation.
+The full suite also includes module tests for report contracts, HTML encoding/rendering, history naming and retention, atomic latest writes, logging redaction/allowlisting/retention, and configuration defaults/validation.
 
-### Remaining M2 verification
+### Current M2 acceptance boundary
 
-- **CLI integration:** `scripts/GWM.ps1` has not yet wired the HTML, history, or logging modules into Scan/Sync.
-- **Exit-code contract:** define and test precedence for repository failures versus required/secondary artifact failures.
-- **End-to-end integration:** run Scan and Sync using disposable local Git repositories and temporary ProjectRoot/output paths; never use the configured real workspace.
-- **Failure isolation:** prove output failures preserve repository results, are visible, and cannot produce a false-success process result.
-- **HTML manual check:** open integrated Scan/Sync HTML with network disconnected; inspect long text, Unicode, and empty results.
-- **Retention manual/integration checks:** confirm latest artifacts and unrelated sentinel files survive; only eligible GWM-owned direct-child files are pruned.
-- **Compatibility:** rerun the full suite on the oldest supported Windows PowerShell 5.1 environment with exact Pester version recorded; test PowerShell 7 where available.
-- **Final regression:** inspect final diff and ensure tests do not touch the configured real workspace.
+Automated integration and full-suite verification are complete for the tested local branch state. Manual offline inspection of Scan and Sync HTML passed: both reports rendered correctly, with readable long text, Unicode, paths, and repository names, and no observed external dependencies. Empty-result behavior was not explicitly verified.
+
+PowerShell 7 compatibility and CI status are not claimed by this checkpoint. The final branch diff and Git status must also be reviewed before commit/merge.
 
 ## 7. Manual verification
 

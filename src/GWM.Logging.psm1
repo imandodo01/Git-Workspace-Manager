@@ -2,8 +2,8 @@
 # Source remains ASCII-only for Windows PowerShell 5.1 compatibility.
 
 $script:GwmLoggingCorePath = Join-Path $PSScriptRoot 'GWM.Core.psm1'
-Import-Module -Name $script:GwmLoggingCorePath -Force
-Import-Module -Name (Join-Path $PSScriptRoot 'GWM.History.psm1') -Force
+Import-Module -Name $script:GwmLoggingCorePath
+Import-Module -Name (Join-Path $PSScriptRoot 'GWM.History.psm1')
 
 function Get-GwmLoggingOptions {
     [CmdletBinding()]
@@ -42,8 +42,8 @@ function Get-GwmLoggingOptions {
     }
 
     [pscustomobject]@{
-        Enabled = $enabled
-        RelativePath = $relativePath
+        Enabled        = $enabled
+        RelativePath   = $relativePath
         RetentionCount = $retentionCount
     }
 }
@@ -180,9 +180,9 @@ function Write-GwmRunLog {
             if ([string]::IsNullOrWhiteSpace($timestamp)) { $timestamp = [DateTimeOffset]::Now.ToString('o') }
             $entry = [ordered]@{
                 Timestamp = $timestamp
-                RunId = [string]$Report.RunId
-                Mode = [string]$Report.Mode
-                Event = ConvertTo-GwmSafeLogText -Value $eventName
+                RunId     = [string]$Report.RunId
+                Mode      = [string]$Report.Mode
+                Event     = ConvertTo-GwmSafeLogText -Value $eventName
             }
             if ($null -ne $event.PSObject.Properties['Repository']) {
                 $entry.Repository = ConvertTo-GwmSafeLogText -Value ([string]$event.Repository)
