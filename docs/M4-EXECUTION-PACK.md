@@ -1,0 +1,201 @@
+# M4 — Release & Hardening Execution Pack
+
+**Status:** In progress — baseline audit and work planning.
+**Branch:** `feature/m4-release-hardening`
+**Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
+**Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
+**Release target:** Candidate for tagged `v1.0.0`; no release/tag is authorized by this plan alone.
+
+## 1. Goal
+
+Establish evidence that GWM can be installed and used reliably in its declared Windows/PowerShell environments, without weakening the existing repository-preservation and explicit-Sync safety model.
+
+M4 is a release-hardening milestone, not a feature expansion milestone. Fixes and small supporting changes are in scope when the audit identifies a concrete correctness, security, compatibility, reliability, or release-readiness gap.
+
+## 2. Baseline facts
+
+- M1, M2, and M3 are complete and merged to `main`.
+- Baseline `main` commit: `909946452111859b66afc6e337fbd8cc7b1c5878`.
+- M3 verification reported by the user: 93 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0.
+- Manual M3 checks covered Help, initialization/no-overwrite, VS Code opening, and selective Scan.
+- PowerShell 7 compatibility is not verified.
+- CI and release packaging are not verified.
+- GWM's project instructions require Windows PowerShell 5.1 compatibility and prefer PowerShell 7 compatibility.
+- GWM remains an independent Windows-first utility; DevEnv Manager integration is out of scope.
+
+## 3. Workstreams
+
+### M4-01 — Runtime and platform compatibility
+
+**Purpose:** Establish explicit support claims and verify the oldest supported runtime.
+
+Work:
+- Run the full Pester suite on Windows PowerShell 5.1 and PowerShell 7.
+- Verify launcher behavior, native Git process invocation, exit-code propagation, argument forwarding, UTF-8/Unicode, path handling, and report/log output on both runtimes.
+- Record exact Windows, PowerShell, Pester, and Git versions.
+- Fix only demonstrated compatibility defects.
+- Add `docs/COMPATIBILITY.md` and keep supported environments distinct from tested environments.
+
+Acceptance:
+- Windows PowerShell 5.1 remains supported and the complete suite passes.
+- PowerShell 7 support is either verified or explicitly marked best-effort/unsupported with known limitations.
+- No compatibility claim is made without evidence tied to the tested commit.
+
+### M4-02 — Reliability and edge-case hardening
+
+**Purpose:** Validate behavior under realistic failure and boundary conditions.
+
+Audit/test areas:
+- Workspace discovery at increasing repository counts and with nested/large directory trees.
+- Missing Git/VS Code CLI, inaccessible repositories, missing remotes, failed Git commands, malformed configuration, and interrupted output operations.
+- Paths containing spaces, Unicode, long segments, and boundary-like names.
+- Repository disappearance or state change during a run.
+- Per-repository failure isolation and preservation of independent results.
+- Output path collisions, reparse points, atomic replacement fallback, and retention boundaries.
+
+Acceptance:
+- Each material edge case has a test or documented manual verification.
+- Failures are actionable and fail closed.
+- One repository's failure does not corrupt or suppress independent repository results.
+- No test uses the user's live workspace as a destructive fixture.
+
+### M4-03 — Performance and scale
+
+**Purpose:** Measure rather than speculate about scaling limits.
+
+Work:
+- Establish repeatable temporary workspaces containing 10, 50, and 100 repositories, with representative Git history and working-tree states.
+- Measure discovery and Scan duration; measure Sync only against disposable local bare remotes.
+- Record environment, fixture shape, warm/cold conditions where relevant, and per-run timings.
+- Identify bottlenecks before considering optimization.
+
+Acceptance:
+- Baseline measurements and a reasonable operating envelope are documented.
+- Any optimization is tied to a measured bottleneck and retains safety behavior.
+- No arbitrary performance target is invented before baseline measurement.
+
+### M4-04 — Security and safety review
+
+**Purpose:** Reconfirm that hardening does not weaken GWM's trust boundaries.
+
+Review:
+- Argument-safe Git process invocation and untrusted repository/configuration values.
+- Workspace and output path containment, symlink/junction/reparse-point handling, and time-of-check/time-of-use boundaries.
+- Secret redaction in terminal output, reports, and logs.
+- HTML encoding and JSON/report contract stability.
+- Retention ownership patterns and deletion safeguards.
+- Scan remains offline/read-only; Sync remains explicit, clean-tree, pinned-target, fast-forward-only.
+- No reset, clean, stash, rebase, commit, push, force-push, automatic conflict resolution, or automatic repair.
+
+Acceptance:
+- Findings are prioritized by concrete impact and resolved or explicitly accepted/deferred.
+- Regression tests cover material findings.
+- No destructive operation is tested against a real user workspace.
+
+### M4-05 — Test strategy and CI readiness
+
+**Purpose:** Make verification repeatable while controlling automation cost.
+
+Work:
+- Review current Pester coverage and test isolation.
+- Verify the suite on supported local runtimes before adding CI.
+- Inspect repository automation triggers and estimate the effect of any workflow.
+- Propose the smallest useful CI design (likely Windows runner coverage for supported PowerShell versions).
+- Do not add recurring, push-triggered, or PR-triggered automation until its cost and trigger behavior are clear and authorized.
+
+Acceptance:
+- A documented verification command and environment matrix exists.
+- CI decision and trigger policy are recorded.
+- If CI is approved and implemented, its results are bound to the exact commit and do not replace local verification.
+
+### M4-06 — Documentation and operational readiness
+
+**Purpose:** Make setup, operation, and troubleshooting understandable without development-session context.
+
+Work:
+- Reconcile README status and quick start with the current M1–M3 implementation.
+- Document prerequisites, supported/tested versions, install/setup, Scan/Sync/OpenRepository, selective execution, reports/logs, exit codes, troubleshooting, and known limitations.
+- Ensure configuration examples match runtime behavior.
+- Prepare changelog and release notes.
+
+Acceptance:
+- A clean user can follow the docs from clone to first Scan.
+- All operational and safety claims match implementation and verification evidence.
+- No personal paths, local repository inventories, credentials, or runtime artifacts are tracked.
+
+### M4-07 — Packaging and release-candidate validation
+
+**Purpose:** Prove GWM can be distributed and used from a clean extracted copy.
+
+Work:
+- Choose a minimal portable distribution format (initial candidate: ZIP).
+- Define exactly which source, launcher, config templates, docs, and license files belong in the package.
+- Exclude tests, local settings, logs, reports, and development-only artifacts unless deliberately included.
+- Validate initialization and Help from a clean extracted directory.
+- Validate Scan using a disposable workspace.
+- Prepare version/changelog/release notes and a release checklist.
+
+Acceptance:
+- The package works from a clean path containing spaces.
+- No development-machine absolute path is required.
+- Package contents and checksums are reproducible.
+- Release readiness is reported separately from the decision to publish/tag.
+
+## 4. Execution sequence
+
+1. **Audit and plan:** inspect all source, tests, project instructions, automation configuration, and current docs; record findings and prioritize gaps.
+2. **Compatibility and reliability:** fix verified runtime/edge-case defects and add focused regression coverage.
+3. **Security and performance:** complete targeted review and establish scale measurements; optimize only where evidence justifies it.
+4. **Quality gate:** run consolidated local regression on each supported runtime; review final diff and exact SHA.
+5. **Documentation and packaging:** finalize user docs, compatibility matrix, release notes, and clean-package validation.
+6. **Release decision:** report evidence and residual risks. Tagging/publishing requires explicit user approval.
+
+Work may be reordered when an audit finding materially changes risk or dependency order. No new user-facing feature is planned.
+
+## 5. Baseline test inventory
+
+Current repository test files identified on baseline `main`:
+- `GWM.Cli.Tests.ps1`
+- `GWM.Configuration.Tests.ps1`
+- `GWM.Core.Tests.ps1`
+- `GWM.History.Tests.ps1`
+- `GWM.Integration.Tests.ps1`
+- `GWM.Logging.Tests.ps1`
+- `GWM.Reporting.Tests.ps1`
+- `GWM.ReportingContract.Tests.ps1`
+- `GWM.Safety.Tests.ps1`
+- `GWM.Selection.Tests.ps1`
+- `GWM.Sync.Tests.ps1`
+
+The latest recorded full-suite result is the M3 user-reported 93/93 pass on Windows PowerShell 5.1 / Pester 3.4.0. This is historical baseline evidence, not verification of the M4 branch.
+
+## 6. Initial audit notes
+
+- No GitHub Actions workflow definition was surfaced by the initial repository code searches. Confirm the actual `.github/workflows` inventory before making a definitive absence claim or proposing triggers.
+- Existing integration tests invoke `powershell.exe` explicitly in at least one entry-point helper; assess whether this prevents meaningful PowerShell 7 test coverage.
+- Existing automated tests cover many Git safety, report, retention, selection, and output-failure cases. M4 should extend coverage only where the audit identifies a gap.
+- The current README's status section does not yet include the M3 completion record, although the roadmap and M3 execution pack do.
+- The user has reported preference for controlling CI usage/cost. CI must be evaluated with that constraint; do not trigger paid/metered automation without the required approval.
+
+## 7. Verification record
+
+| Check | Result | Environment / evidence |
+|---|---|---|
+| Baseline branch/commit | Confirmed | `main` at `909946452111859b66afc6e337fbd8cc7b1c5878` |
+| M3 full Pester suite | Historical pass | User-reported: 93 passed, 0 failed, 0 skipped; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0 |
+| PowerShell 7 | Not run | Requires a PowerShell 7 environment |
+| M4 tests | Not run | No M4 implementation yet |
+| CI | Not verified | Workflow inventory still to be confirmed |
+| Package validation | Not run | Release packaging work not started |
+
+## 8. Out of scope and approvals
+
+- No GWM/DEM integration.
+- No GUI, background scheduler, cloud service, or credential manager.
+- No automatic Git repair or destructive operation.
+- No release tag, publication, or distribution announcement without explicit approval.
+- No new recurring or push/PR-triggered CI automation without cost/trigger review and required approval.
+
+## 9. Current next action
+
+Complete the source-level M4 audit and confirm the repository automation inventory. Then record prioritized findings and define the first implementation batch before changing runtime behavior.
