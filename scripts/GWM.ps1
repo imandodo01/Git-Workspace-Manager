@@ -152,8 +152,17 @@ try {
         exit 0
     }
 
+    # The CMD launcher forwards CLI values as strings; normalize comma-separated
+    # names here so one or many explicit targets behave consistently.
+    $repositoryNames = @()
+    if ($PSBoundParameters.ContainsKey('Repository')) {
+        foreach ($value in $Repository) {
+            $repositoryNames += @(([string]$value) -split ',')
+        }
+    }
+
     # Validate the complete selection before invoking Git for any repository.
-    $selectedRepositories = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names $Repository)
+    $selectedRepositories = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names $repositoryNames)
 
     Write-Host ''
     Write-Host 'Git Workspace Manager' -ForegroundColor Cyan

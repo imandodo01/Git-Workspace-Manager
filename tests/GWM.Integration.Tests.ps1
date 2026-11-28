@@ -501,6 +501,24 @@ Describe 'GWM repository state integration' {
         $report.Results[0].Name | Should Be 'Tymetry'
     }
 
+    It 'accepts comma-separated repository names through the CLI' {
+        $secondPath = Join-Path $script:GwmFixture.Root 'second'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Root -Arguments @('clone', $script:GwmFixture.Remote, $secondPath) | Out-Null
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Root
+        $registry = @{ repositories = @(
+            @{ name = 'Tymetry'; path = 'local'; enabled = $true },
+            @{ name = 'Platforma'; path = 'second'; enabled = $true }
+        ) } | ConvertTo-Json -Depth 5
+        [System.IO.File]::WriteAllText((Join-Path $script:GwmFixture.Root 'config/repositories.json'), $registry)
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan' -Repository @('Tymetry,Platforma')
+
+        $run.ExitCode | Should Be 0
+        $report = Get-Content -LiteralPath (Join-Path $script:GwmFixture.Root 'reports/latest-scan.json') -Raw | ConvertFrom-Json
+        $report.SelectedRepositoryCount | Should Be 2
+        (@($report.Results | ForEach-Object { $_.Name }) -join ',') | Should Be 'Tymetry,Platforma'
+    }
+
     It 'syncs only the selected repository and leaves other discovered repositories unchanged' {
         $secondPath = Join-Path $script:GwmFixture.Root 'second'
         Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Root -Arguments @('clone', $script:GwmFixture.Remote, $secondPath) | Out-Null
