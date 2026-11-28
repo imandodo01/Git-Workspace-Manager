@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** In progress — initial hardening implemented; Windows PowerShell 5.1 regression and scale baseline recorded; release packaging remains pending.
+**Status:** In progress — initial hardening implemented; Windows PowerShell 5.1 regression and scale baseline recorded; portable package builder added; clean-extract validation pending.
 **Branch:** `feature/m4-release-hardening`
 **Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
 **Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
@@ -171,8 +171,8 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 
 ## 6. Initial audit notes
 
-- The exact recursive Git tree at branch HEAD `2df5642f641532344402e4a5bdae5cec1960db4e` contains no `.github` directory or workflow files. No repository-defined GitHub Actions workflow is currently present; no CI trigger or CI cost is active from this repository.
-- Existing integration tests invoke `powershell.exe` explicitly in at least one entry-point helper; assess whether this prevents meaningful PowerShell 7 test coverage.
+- The recursive Git tree at branch HEAD `0c495b78cdc3c5612a5ba3ac8c68102406ab52a2` contains no `.github` directory or workflow files. No repository-defined GitHub Actions workflow is present; no CI trigger or CI cost is active from this repository.
+- Integration test helpers now select the PowerShell executable matching the current Pester host. PowerShell 7 execution remains unverified because it is unavailable in the user's environment.
 - Existing automated tests cover many Git safety, report, retention, selection, and output-failure cases. M4 should extend coverage only where the audit identifies a gap.
 - README status now records M1–M4 progress, including the M3 merge and current M4 verification position.
 - The user has reported preference for controlling CI usage/cost. CI must be evaluated with that constraint; do not trigger paid/metered automation without the required approval.
@@ -182,13 +182,14 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 | Check | Result | Environment / evidence |
 |---|---|---|
 | Baseline branch/commit | Confirmed | `main` at `909946452111859b66afc6e337fbd8cc7b1c5878` |
-| Current M4 branch HEAD | Confirmed | `2df5642f641532344402e4a5bdae5cec1960db4e` |
+| Current M4 branch HEAD | Confirmed | `0c495b78cdc3c5612a5ba3ac8c68102406ab52a2` |
 | Full Pester suite | Passed by user | 96 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` |
 | Diff whitespace check | Passed by user | `git diff --check main...HEAD` completed without reported errors at the same checkpoint |
 | Scale harness | Passed with expected attention outcome | 10/50/100 disposable local repositories; 0 failed in all runs; exit code 1 because all fixtures lacked upstreams; one run only, preliminary measurements recorded below |
 | PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
 | GitHub Actions inventory | Confirmed absent | Recursive Git tree at current branch HEAD contains no `.github` directory or workflow files |
-| Package validation | Not run | No package builder or release archive exists yet; clean-extract validation remains pending |
+| Package builder | Implemented; runtime verification pending | `scripts/Build-GWM.Package.ps1` creates an allowlisted `GWM-portable.zip` and SHA-256 sidecar; output defaults to ignored `dist/` and refuses overwrite unless `-Force` is supplied |
+| Package validation | Pending | `tests/GWM.Packaging.Tests.ps1` added; run full suite and clean-extract smoke tests on Windows PowerShell 5.1 |
 
 ## 8. Out of scope and approvals
 
@@ -317,7 +318,8 @@ PowerShell 7 is not installed or available in the user's current environment. It
 
 ### Next verification gate
 
-- Continue M4 hardening against the confirmed 5.1 baseline.
-- Rerun the full suite after any subsequent code changes; the current 96/96 result is tied to the SHA above.
-- Repeat the benchmark if meaningful performance-related code changes are introduced.
+- Run the full Pester suite, including the new packaging tests, on Windows PowerShell 5.1.
+- Build the ZIP from a clean branch checkout and extract it into a path containing spaces.
+- Verify Help, initialization/no-overwrite, and Scan against a disposable workspace from the extracted package.
+- Record the exact tested SHA and package checksum.
 - Keep PowerShell 7 marked unverified unless a separate environment becomes available.
