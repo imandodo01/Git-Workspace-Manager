@@ -77,7 +77,7 @@ The package smoke-test record confirms the three CLI entry scenarios and artifac
 - Git 2.45.1.windows.1 was present during the final test session.
 - Scale results are preliminary single-run measurements, not formal limits.
 - The source-level security review is not a penetration test.
-- A minimal PR-only Windows PowerShell 5.1 / Pester 3.4.0 workflow was merged to `main` through PR #11. Both hosted PR runs passed 100/100 tests.
+- A minimal PR-only Windows PowerShell 5.1 / Pester 3.4.0 workflow was merged to `main` through PR #11. Both hosted PR runs passed 100/100 tests. PR #12 subsequently upgraded `actions/checkout` to `v7` (Node.js 24 runtime); hosted run #46161521916 passed 100 tests with 0 failures and 0 skips.
 
 See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 
@@ -88,7 +88,7 @@ See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 - No reset, clean, stash, rebase, commit, push, force-push, automatic conflict resolution, or automatic repair.
 - Tests use disposable local Git repositories, never the user's live workspace as a destructive fixture.
 - GWM remains independent from DevEnv Manager.
-- No scheduled or push-to-main CI automation was introduced. A PR-only validation workflow is proposed separately in PR #11; its first run passed.
+- No scheduled or push-to-main CI automation was introduced. The PR-only validation workflow is merged in PR #11 and now uses `actions/checkout@v7` following PR #12; the post-upgrade run passed 100/100 tests.
 
 ## 6. Release decision
 
@@ -99,7 +99,7 @@ The following are intentionally separate from M4 completion:
 - Creating a version tag such as `v1.0.0`.
 - Publishing a GitHub Release or distributing the ZIP.
 - Establishing PowerShell 7 compatibility.
-- Optional maintenance: update `actions/checkout` to an action release compatible with the current GitHub runner Node.js runtime.
+- PowerShell 7 compatibility testing remains a separate optional validation task.
 
 No tag or published release is included in PR #10. Any release publication or compatibility expansion requires a separate decision.
 
@@ -119,6 +119,8 @@ A separate, minimal PR-validation workflow was added after M4 closeout so the or
 - First hosted run: [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) completed successfully on 2026-11-28: **100 passed, 0 failed, 0 skipped**. Test execution took approximately 90.64 seconds.
 - Second hosted run after documentation updates: [#46160533879](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160533879) also completed successfully.
 - PR #11 was merged to `main` on 2026-11-28 as squash commit `d522a31744fd9f16eafc8576db272d15b956b632`. The workflow now validates matching pull requests targeting `main`; it is not automatically configured as a required branch-protection check.
-- The run emitted a non-blocking Node.js 20 deprecation warning for `actions/checkout@v4`. Track the action-version update as a small maintenance follow-up; it did not fail the job.
+- The initial Node.js 20 deprecation warning from `actions/checkout@v4` was addressed in [PR #12 — Update checkout action to Node.js 24](https://github.com/imandodo01/Git-Workspace-Manager/pull/12). The PR upgraded the action to `actions/checkout@v7` without changing the PowerShell test runtime, triggers, permissions, or job safeguards.
+- Post-upgrade hosted run [#46161521916](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46161521916) completed successfully on 2026-11-28: **100 passed, 0 failed, 0 skipped** (Windows PowerShell 5.1 / Pester 3.4.0; test execution approximately 86.06 seconds).
+- PR #12 merged to `main` as commit `00a389cf1af089a5e9c2b1c783d865970dffdfdf`.
 
 This follow-up does not change the M1–M4 completion status or the PowerShell 7 compatibility limitation.
