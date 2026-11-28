@@ -155,7 +155,7 @@ function Test-GwmPathWithinRoot {
         return $true
     }
 
-    $rootBoundary = $fullRootPath.TrimEnd('\\', '/')
+    $rootBoundary = $fullRootPath.TrimEnd('\', '/')
     $rootPrefix = $rootBoundary + [System.IO.Path]::DirectorySeparatorChar
     if (-not $fullPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
         return $false
@@ -174,7 +174,7 @@ function Test-GwmPathWithinRoot {
         }
 
         $parent = [System.IO.Path]::GetDirectoryName($current)
-        if ([string]::IsNullOrEmpty($parent) -or $parent.TrimEnd('\\', '/').Equals($rootBoundary, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ([string]::IsNullOrEmpty($parent) -or $parent.TrimEnd('\', '/').Equals($rootBoundary, [System.StringComparison]::OrdinalIgnoreCase)) {
             break
         }
         $current = $parent
