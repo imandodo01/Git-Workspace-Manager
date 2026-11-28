@@ -10,6 +10,10 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 **M2 — Reporting & Observability is complete and merged to `main` in commit `227e9d5c1aa5979258ed31ad5d962d90421bc369`.** The CLI now produces the shared versioned JSON report, optional self-contained HTML, timestamped history, and privacy-filtered NDJSON logs for Scan and Sync. The latest user-reported verification is 22/22 integration tests and 77/77 tests across the full Pester suite on Windows PowerShell 5.1 / Pester 3.4.0. Manual offline inspection of the generated Scan and Sync HTML reports is complete. Both rendered correctly without observed external dependencies; empty-result behavior was not explicitly verified. See the [M2 Closeout](docs/M2-CLOSEOUT.md), [Product Roadmap](docs/ROADMAP.md), [M2 Plan](docs/M2-PLAN.md), and [M2 Execution Pack](docs/M2-EXECUTION-PACK.md).
 
+**M3 — Workflow & Usability is complete and merged to `main` via PR #9** (merge commit `b4d561871f476acc36e9471472558433bd211168`). Selective repository operations, safe initialization, explicit VS Code opening, and CLI help are available. The user-reported full verification was 93 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0. See [M3 Execution Pack](docs/M3-EXECUTION-PACK.md).
+
+**M4 — Release & Hardening is in progress** on `feature/m4-release-hardening`. See the [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) and [Compatibility Matrix](docs/COMPATIBILITY.md) for scope and evidence. PowerShell 7 and release readiness are not yet verified.
+
 ## Goals
 
 - Manage repositories beneath one configurable workspace root.
