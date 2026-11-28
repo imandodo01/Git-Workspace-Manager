@@ -39,7 +39,7 @@ Describe 'GWM portable package builder' {
             $actualHash = (Get-FileHash -LiteralPath $result.Archive -Algorithm SHA256).Hash.ToLowerInvariant()
             $checksumText = [System.IO.File]::ReadAllText($result.ChecksumFile)
             $actualHash | Should Be $result.SHA256
-            $checksumText | Should Match ('^' + $actualHash + '\\s+GWM-portable\\.zip')
+            $checksumText | Should Match ('^' + $actualHash + '\s+GWM-portable\.zip')
         }
         finally {
             if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
