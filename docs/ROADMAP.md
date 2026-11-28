@@ -26,9 +26,16 @@ GWM is a **v1.0 release candidate**, not a published release. No version tag or 
 - Packaging regression tests: **4 passed, 0 failed**.
 - `git diff --check main...HEAD`: clean.
 - Portable package rebuilt and smoke-tested from an extracted copy: Help, Initialize, and Scan succeeded; HTML, JSON, and log artifacts were generated.
-- PowerShell 7 remains unverified. No CI run/result is claimed.
+- PowerShell 7 remains unverified.
 
-See the [M4 Execution Pack](M4-EXECUTION-PACK.md) for the complete evidence, scale measurements, hardening details, and limitations. See [Compatibility Matrix](COMPATIBILITY.md) for the runtime support boundary.
+### Post-M4 CI follow-up (2026-11-28)
+
+- Added a minimal Windows PowerShell 5.1 / Pester 3.4.0 pull-request validation workflow in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11).
+- First GitHub-hosted run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) completed successfully: **100 passed, 0 failed, 0 skipped**.
+- The workflow change remains in PR #11 and is not yet merged to `main`; treat CI as successfully exercised in the PR branch, not yet an established main-branch gate.
+- The run emitted a non-blocking Node.js 20 deprecation warning for `actions/checkout@v4`. Review the action version in a later maintenance update.
+
+See the [M4 Execution Pack](M4-EXECUTION-PACK.md) for the complete M4 evidence, scale measurements, hardening details, and limitations. See [Compatibility Matrix](COMPATIBILITY.md) for the runtime support boundary and CI evidence.
 
 ## M2 implementation snapshot
 
