@@ -226,7 +226,7 @@ The following are source-review findings against baseline `main`. They are not y
 ## 11. Implementation progress — first hardening batch
 
 **Branch:** `feature/m4-release-hardening`
-**Latest recorded branch commit at this checkpoint:** `31800aea7cf294edf80dcf941a0c67cb7ab11ba9`
+**Verification target:** fetch the current `feature/m4-release-hardening` HEAD before running the commands below; results must be recorded against that exact SHA.
 
 Implemented in the current branch (runtime verification pending):
 - Settings and repository-registry JSON are now read explicitly as UTF-8.
