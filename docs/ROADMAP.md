@@ -33,8 +33,9 @@ GWM is a **v1.0 release candidate**, not a published release. No version tag or 
 - Added a minimal Windows PowerShell 5.1 / Pester 3.4.0 pull-request validation workflow in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11).
 - First GitHub-hosted run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) completed successfully: **100 passed, 0 failed, 0 skipped**.
 - PR #11 was merged to `main` on 2026-11-28 as squash commit `d522a31744fd9f16eafc8576db272d15b956b632`. The workflow now lives on `main`; it runs on matching pull requests targeting `main`.
-- The run emitted a non-blocking Node.js 20 deprecation warning for `actions/checkout@v4`. Review the action version in a later maintenance update.
-- A second run after documentation updates also completed successfully.
+- Both PR #11 runs passed 100 tests with 0 failures and 0 skips.
+- The initial `actions/checkout@v4` Node.js 20 deprecation warning was addressed in [PR #12](https://github.com/imandodo01/Git-Workspace-Manager/pull/12), merged as `00a389cf1af089a5e9c2b1c783d865970dffdfdf` with `actions/checkout@v7` (Node.js 24 runtime).
+- The post-upgrade hosted run [#46161521916](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46161521916) completed successfully: **100 passed, 0 failed, 0 skipped**.
 
 See the [M4 Execution Pack](M4-EXECUTION-PACK.md) for the complete M4 evidence, scale measurements, hardening details, and limitations. See [Compatibility Matrix](COMPATIBILITY.md) for the runtime support boundary and CI evidence.
 
