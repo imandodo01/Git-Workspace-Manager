@@ -78,6 +78,7 @@ try {
         foreach ($repository in $repositories) {
             try {
                 $result = Get-GwmRepositoryState -Repository $repository
+                if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
                 $results += $result
                 Write-Host ("[{0}] {1} ({2})" -f $result.Classification, $result.Name, $result.Branch)
                 if ($result.Reason) { Write-Host ("  {0}" -f $result.Reason) }
@@ -157,6 +158,7 @@ try {
     }
     catch {
         Add-GwmOutputWarning -Report $report -Artifact 'Report directory' -Message $_.Exception.Message
+        $reportDirectory = $null
     }
 
     $historyDirectory = $null
