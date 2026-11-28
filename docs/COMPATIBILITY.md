@@ -32,7 +32,7 @@
 
 - PowerShell 7 compatibility remains unverified.
 - The exact Windows OS edition/build and architecture were not separately captured in the M4 closeout.
-- A Windows PowerShell 5.1 / Pester 3.4.0 PR-validation workflow was merged to `main` through [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11). The initial and post-documentation hosted runs both passed 100 tests.
+- A Windows PowerShell 5.1 / Pester 3.4.0 PR-validation workflow was merged through [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11); both hosted runs passed 100 tests with 0 failures and 0 skips. The workflow now uses `actions/checkout@v7` (Node.js 24), merged through [PR #12](https://github.com/imandodo01/Git-Workspace-Manager/pull/12). Its hosted run [#46161521916](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46161521916) also passed 100 tests with 0 failures and 0 skips.
 - The scale measurements are one preliminary run on one machine, not a formal performance guarantee.
 - The portable ZIP smoke test covered Help, Initialize, and Scan from an extracted copy. It did not establish a formal signed installer or a published release.
 
@@ -53,4 +53,5 @@
 |---|---|---|
 | 2026-11-28 | Initial M4 matrix | Established explicit distinction between target and tested environments |
 | 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 limitation |
-| 2026-11-28 | Initial CI validation | Added PR #11 workflow; first hosted Windows PowerShell 5.1 run passed 100/100 tests. Workflow merged to `main`; `actions/checkout@v4` emitted a non-blocking Node.js 20 deprecation warning. |
+| 2026-11-28 | Initial CI validation | Added PR #11 workflow; both hosted Windows PowerShell 5.1 runs passed 100/100 tests. Workflow merged to `main`. |
+| 2026-11-28 | CI runtime maintenance | PR #12 upgraded `actions/checkout` from `v4` to `v7` (Node.js 24 runtime); hosted run #46161521916 passed 100/100 tests, 0 skipped. |
