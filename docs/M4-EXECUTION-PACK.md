@@ -77,7 +77,7 @@ The package smoke-test record confirms the three CLI entry scenarios and artifac
 - Git 2.45.1.windows.1 was present during the final test session.
 - Scale results are preliminary single-run measurements, not formal limits.
 - The source-level security review is not a penetration test.
-- A minimal PR-only Windows PowerShell 5.1 / Pester 3.4.0 workflow is proposed in PR #11. Its first hosted run passed 100/100 tests; the workflow is not yet merged to `main`.
+- A minimal PR-only Windows PowerShell 5.1 / Pester 3.4.0 workflow was merged to `main` through PR #11. Both hosted PR runs passed 100/100 tests.
 
 See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 
@@ -99,7 +99,7 @@ The following are intentionally separate from M4 completion:
 - Creating a version tag such as `v1.0.0`.
 - Publishing a GitHub Release or distributing the ZIP.
 - Establishing PowerShell 7 compatibility.
-- Merging the separate PR-only CI workflow proposed in PR #11.
+- Optional maintenance: update `actions/checkout` to an action release compatible with the current GitHub runner Node.js runtime.
 
 No tag or published release is included in PR #10. Any release publication or compatibility expansion requires a separate decision.
 
@@ -117,7 +117,8 @@ A separate, minimal PR-validation workflow was added after M4 closeout so the or
 - Safeguards: 15-minute job timeout and cancellation of superseded runs.
 - Excluded: push-to-main, schedules, manual dispatch, scale benchmarks, package creation, artifact upload, and release/deployment.
 - First hosted run: [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) completed successfully on 2026-11-28: **100 passed, 0 failed, 0 skipped**. Test execution took approximately 90.64 seconds.
-- The workflow remains proposed in PR #11 and is not yet merged to `main`; the successful run validates the PR branch, not a main-branch required check.
+- Second hosted run after documentation updates: [#46160533879](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160533879) also completed successfully.
+- PR #11 was merged to `main` on 2026-11-28 as squash commit `d522a31744fd9f16eafc8576db272d15b956b632`. The workflow now validates matching pull requests targeting `main`; it is not automatically configured as a required branch-protection check.
 - The run emitted a non-blocking Node.js 20 deprecation warning for `actions/checkout@v4`. Track the action-version update as a small maintenance follow-up; it did not fail the job.
 
 This follow-up does not change the M1–M4 completion status or the PowerShell 7 compatibility limitation.
