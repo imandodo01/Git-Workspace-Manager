@@ -23,18 +23,15 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - Defined exit-code precedence: `2` for repository failures, required latest JSON failures, or fatal startup/configuration failures; otherwise `1` for attention states or optional output warnings; `0` only when none of those conditions occur.
 - Added fail-closed CLI event classification for unexpected repository statuses and expanded secret redaction to cover quoted multi-word values and Bearer authorization values.
 
-### Verification
-- Latest user-reported local verification: **22 integration tests passed** and **77 tests passed** in the full Pester suite, with zero failures, skips, pending, or inconclusive tests.
-- Environment: Windows PowerShell 5.1 and Pester 3.4.0.
-- The user manually inspected generated Scan and Sync HTML reports offline; layout, Unicode, paths, and repository names were readable, and no external dependency was observed.
-- The empty-result HTML renderer has automated test coverage, but that output was not separately inspected in a browser.
-- The latest reported `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for documentation files. No CI run or PowerShell 7 compatibility result is claimed.
+### Verification — M4 final closeout (2026-11-28)
 
-### M4 verification — 2026-11-28
-- User-reported full Pester suite: 98 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; tested code/test SHA `481e8f84b95380be9876269759149a643f23ecc8`.
-- Scale baseline recorded for 10/50/100 disposable local repositories; all report counts matched and failed count was zero. Exit code 1 was expected because fixtures had no upstreams. Results are a single preliminary run, not a formal performance limit.
-- Portable ZIP built successfully; SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`. Package tests and extracted Help, Initialize/no-overwrite, and Scan smoke tests passed. Scan generated JSON/HTML reports for one disposable repository; the expected no-upstream attention result had zero failed repositories, and before/after Git checks confirmed HEAD and working tree were unchanged.
-- PowerShell 7 and CI are not verified; no release or publication is authorized by this entry.
+- PR [#10 — M4: Release hardening](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) merged to `main` as `371c1f126bb0676b04a647d85fba4be054fb0708`.
+- Full Pester suite: **100 passed, 0 failed** on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; tested branch HEAD `549b5001ebc02e1bb0c7be620bcc20e442afd06b`.
+- Packaging regression tests: **4 passed, 0 failed**.
+- `git diff --check main...HEAD`: clean.
+- Final portable package rebuilt and smoke-tested from an extracted copy: Help, Initialize, and Scan succeeded; HTML, JSON, and log artifacts were generated.
+- Scale baseline: 10/50/100 disposable local repositories, one run each; 0 failed repositories. Exit code 1 was expected because the fixtures had no upstreams. Timings are preliminary, not formal performance limits; see [M4 Execution Pack](docs/M4-EXECUTION-PACK.md).
+- PowerShell 7 and CI remain unverified. No release tag or published release was created.
 
 ## M1 — Foundation (merged)
 
