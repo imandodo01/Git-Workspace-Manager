@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** In progress — hardening and regression verification complete on Windows PowerShell 5.1; portable package built and Help smoke-tested from a clean extraction; initialization and Scan smoke tests remain pending.
+**Status:** M4 implementation, Windows PowerShell 5.1 regression, and portable-package smoke verification complete. Final branch review and release decision remain; merge/tag/publish require separate approval.
 **Branch:** `feature/m4-release-hardening`
 **Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
 **Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
@@ -278,7 +278,7 @@ Capture the exact commit SHA tested and the output from each runtime. If any tes
 ## 12. User-run verification results — 2026-11-28
 
 **Exact tested code/test SHA:** `481e8f84b95380be9876269759149a643f23ecc8`
-**Latest branch HEAD at documentation update:** `434bea0ec5184225e280bef56b7f0b1e7126fe43` (documentation-only commit after the tested code/test SHA)
+**Latest branch HEAD before this administrative update:** `514f13e60ab5b3a843071476a0cbf2cd0832953d` (documentation-only commits after the tested code/test SHA)
 **Environment:** Windows PowerShell 5.1.26100.9818 (Desktop), Pester 3.4.0, Git 2.45.1.windows.1.
 
 ### Full regression suite
@@ -296,7 +296,7 @@ Command: `Invoke-Pester .\\tests`
 
 The user also ran `git diff --check main...HEAD`; it completed without reported errors.
 
-This is a successful full-suite verification for the exact code/test SHA above. The subsequent branch commit `434bea0` changed only documentation whitespace; no code or test files changed after the verified SHA. It supersedes the historical M3 93-test result for this M4 checkpoint, but does not verify PowerShell 7.
+This is a successful full-suite verification for the exact code/test SHA above. Subsequent branch commits through `514f13e` changed documentation only; no code or test files changed after the verified SHA. It supersedes the historical M3 93-test result for this M4 checkpoint, but does not verify PowerShell 7.
 
 ### Scale benchmark
 
@@ -323,10 +323,15 @@ PowerShell 7 is not installed or available in the user's current environment. It
 - Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`.
 - ZIP entry listing was inspected; expected launcher, source, config template, and docs were present with Windows ZIP path separators.
 - Package was extracted to a temporary directory whose path contains spaces. `GWM\Start-GWM.cmd -Help` completed successfully.
-- Initialization/no-overwrite and Scan from the extracted package have not yet been verified. These remain the final packaging acceptance checks.
+- Initialization/no-overwrite passed from the extracted package in a clean temporary directory. The first Initialize created `config/settings.json`; the second refused to overwrite it, and a deliberately changed marker value remained intact.
+- Scan passed from the extracted package against one disposable local Git repository in a temporary workspace. The CLI discovered and selected one repository, classified it `NEEDS_ATTENTION` because no upstream was configured, and reported zero failed repositories and no output warnings. Exit code `1` was expected for the attention state.
+- `reports/latest-scan.json` and `reports/latest-scan.html` were created. The JSON report recorded one discovered/selected repository, `Failed: 0`, and the expected no-upstream reason.
+- Before/after Git checks confirmed the repository HEAD remained `87e7f19ee3e658ac8eca2bec7096637f6815c3ff` and the working tree remained clean. This verifies the extracted-package Scan path did not mutate the disposable repository.
 
-### Remaining verification gate
+### M4 verification closeout and remaining release gates
 
-- From the extracted package, run initialization against a disposable test directory and confirm it creates the local settings file without overwriting an existing one.
-- Configure a disposable workspace containing at least one local Git repository and run Scan from the extracted package; confirm the report is written and no fetch or repository mutation occurs.
-- Keep PowerShell 7 marked unverified unless a separate environment becomes available.
+- The planned clean-package Help, Initialize/no-overwrite, and Scan smoke tests are complete and passed from the extracted portable ZIP.
+- The latest documentation sync was verified by the user with `git diff --check main...HEAD` (no output) and `git status --short --branch` (clean, up to date) at commit `514f13e60ab5b3a843071476a0cbf2cd0832953d`.
+- Windows PowerShell 5.1 is the verified runtime. PowerShell 7 remains unverified; no support claim is made.
+- The 10/50/100 scale results are preliminary single-run measurements, not formal performance limits.
+- Before merge/release, perform the final branch diff/status review and decide whether the documented PS7 limitation is acceptable. Merge, release tagging, and publication remain separate actions requiring explicit user approval.
