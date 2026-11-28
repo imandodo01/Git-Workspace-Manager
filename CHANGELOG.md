@@ -7,17 +7,35 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 ## [Unreleased]
 
 ### Added
-- Initial product specification and acceptance criteria.
-- Initial architecture and synchronization safety policy.
-- Configuration templates and portability guidance.
-- Test plan, security guidance, and agent instructions.
-- Recorded future integration possibility with DevEnv Manager; no current dependency.
+- Added a shared versioned Scan/Sync report envelope with stable summary counts and explicit output-warning separation.
+- Added a standalone self-contained HTML report renderer with HTML encoding for dynamic values.
+- Added canonical output path resolution, immutable timestamped history artifacts, atomic latest-artifact writing, and constrained history retention.
+- Added per-run UTF-8 NDJSON logging with allowlisted fields, credential/secret redaction, disabled-logging behavior, and chronological retention.
+- Added normalized reporting/logging configuration defaults and validation, with updated example settings and configuration documentation.
+- Integrated Scan/Sync CLI output generation for latest JSON, optional self-contained HTML, timestamped history, and privacy-safe per-run logs.
 
-## Unreleased — M1 command integration
+### Changed
+- Integrated the shared reporting, history, and logging modules into the Scan/Sync CLI flow using normalized settings and ProjectRoot-relative output paths.
+- Defined exit-code precedence: `2` for repository failures, required latest JSON failures, or fatal startup/configuration failures; otherwise `1` for attention states or optional output warnings; `0` only when none of those conditions occur.
+- Added fail-closed CLI event classification for unexpected repository statuses and expanded secret redaction to cover quoted multi-word values and Bearer authorization values.
+
+### Verification
+- Latest user-reported local verification: **22 integration tests passed** and **77 tests passed** in the full Pester suite, with zero failures, skips, pending, or inconclusive tests.
+- Environment: Windows PowerShell 5.1 and Pester 3.4.0.
+- The user manually inspected generated Scan and Sync HTML reports offline; layout, Unicode, paths, and repository names were readable, and no external dependency was observed.
+- The empty-result HTML renderer has automated test coverage, but that output was not separately inspected in a browser.
+- The latest reported `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for documentation files. No CI run or PowerShell 7 compatibility result is claimed.
+
+### Planned
+- M3 workflow and usability: selective repository operations, clearer setup/configuration validation, and optional VS Code actions.
+- M4 release hardening: PowerShell compatibility, performance, CI, security review, and v1.0 release preparation.
+
+## M1 — Foundation (merged)
 
 - Added explicit -Mode Sync command path while keeping Scan as the default local-only, read-only mode.
 - Added separate JSON reports for Scan and Sync, per-repository status output, and Sync exit codes.
-- Added command-level tests for offline Scan, guarded Sync, and dirty-work preservation.
-- Added Sync command failure exit-code coverage for failed fetches.
+- Added guarded fast-forward execution, exact fetched-target pinning, state rechecks, and post-update verification.
+- Added disposable local Git integration tests and safety regression coverage.
 - Classified detached and no-upstream branches before fetch so missing remotes do not mask the actionable NEEDS_ATTENTION state.
-- Added executor and CLI regression coverage for no-upstream repositories when origin is absent.
+- User confirmed all 41 tests pass on Windows PowerShell 5.1 with Pester 3.4.0.
+- Merged to main in commit d47379c7a8b51e8cdb6a76042eb3549864ecb620.

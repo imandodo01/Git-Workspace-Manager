@@ -28,7 +28,7 @@ function Invoke-GwmTestGitResult {
     finally { $ErrorActionPreference = $previousPreference }
     [pscustomobject]@{
         ExitCode = $exitCode
-        Output = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Trim()
+        Output   = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Trim()
     }
 }
 
@@ -54,18 +54,18 @@ function New-GwmIntegrationFixture {
     Invoke-GwmTestGit -RepositoryPath $seedPath -Arguments @('push', '-u', 'origin', $branch) | Out-Null
     & git "--git-dir=$remotePath" symbolic-ref HEAD ("refs/heads/" + $branch) 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to set disposable remote HEAD.' }
-    & git clone $remotePath $localPath 2>&1 | Out-Null
+    Invoke-GwmTestGit -RepositoryPath $fixtureRoot -Arguments @('clone', $remotePath, $localPath) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to clone disposable bare remote.' }
     Invoke-GwmTestGit -RepositoryPath $localPath -Arguments @('config', 'user.name', 'GWM Integration Test') | Out-Null
     Invoke-GwmTestGit -RepositoryPath $localPath -Arguments @('config', 'user.email', 'gwm-test@example.invalid') | Out-Null
 
     [pscustomobject]@{
-        Root = $fixtureRoot
-        Seed = $seedPath
-        Remote = $remotePath
-        Local = $localPath
-        Branch = $branch
-        Repository = [pscustomobject]@{ Name='integration-fixture'; Path=$localPath; Remote='origin' }
+        Root       = $fixtureRoot
+        Seed       = $seedPath
+        Remote     = $remotePath
+        Local      = $localPath
+        Branch     = $branch
+        Repository = [pscustomobject]@{ Name = 'integration-fixture'; Path = $localPath; Remote = 'origin' }
     }
 }
 
@@ -78,14 +78,22 @@ function Add-GwmTestCommit {
 
 
 function Set-GwmEntryPointSettings {
-    param([string]$ProjectRoot, [string]$WorkspaceRoot)
+    param(
+        [string]$ProjectRoot,
+        [string]$WorkspaceRoot,
+        [hashtable]$Reporting,
+        [hashtable]$Logging
+    )
     $configDirectory = Join-Path $ProjectRoot 'config'
     New-Item -ItemType Directory -Path $configDirectory -Force | Out-Null
     $settings = @{
         workspace = @{ root = $WorkspaceRoot; recursiveDiscovery = $false }
-        git = @{ defaultRemote = 'origin'; syncStrategy = 'ff-only' }
-    } | ConvertTo-Json -Depth 5
-    Set-Content -LiteralPath (Join-Path $configDirectory 'settings.json') -Value $settings -Encoding UTF8
+        git       = @{ defaultRemote = 'origin'; syncStrategy = 'ff-only' }
+    }
+    if ($null -ne $Reporting) { $settings.reporting = $Reporting }
+    if ($null -ne $Logging) { $settings.logging = $Logging }
+    $json = $settings | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $configDirectory 'settings.json') -Value $json -Encoding UTF8
 }
 
 function Invoke-GwmEntryPoint {
@@ -93,8 +101,8 @@ function Invoke-GwmEntryPoint {
     $entryPoint = Join-Path $PSScriptRoot '..\scripts\GWM.ps1'
     $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint -ProjectRoot $ProjectRoot -Mode $Mode 2>&1)
     [pscustomobject]@{
-        ExitCode=$LASTEXITCODE
-        Output=(($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
+        ExitCode = $LASTEXITCODE
+        Output   = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
     }
 }
 
@@ -189,7 +197,7 @@ Describe 'GWM repository state integration' {
         New-Item -ItemType Directory -Path $configDirectory -Force | Out-Null
         $settings = @{
             workspace = @{ root = $script:GwmFixture.Local; recursiveDiscovery = $false }
-            git = @{ defaultRemote = 'origin'; syncStrategy = 'ff-only' }
+            git       = @{ defaultRemote = 'origin'; syncStrategy = 'ff-only' }
         } | ConvertTo-Json -Depth 5
         Set-Content -LiteralPath (Join-Path $configDirectory 'settings.json') -Value $settings -Encoding UTF8
 
@@ -251,7 +259,7 @@ Describe 'GWM repository state integration' {
         Set-Content -LiteralPath (Join-Path $orphanPath 'initial.txt') -Value 'initial'
         Invoke-GwmTestGit -RepositoryPath $orphanPath -Arguments @('add', 'initial.txt') | Out-Null
         Invoke-GwmTestGit -RepositoryPath $orphanPath -Arguments @('commit', '-m', 'orphan initial commit') | Out-Null
-        $repository = [pscustomobject]@{ Name='no-upstream'; Path=$orphanPath; Remote='origin' }
+        $repository = [pscustomobject]@{ Name = 'no-upstream'; Path = $orphanPath; Remote = 'origin' }
         $state = Get-GwmRepositoryState -Repository $repository
         $state.Upstream | Should Be $null
         $state.Classification | Should Be 'NEEDS_ATTENTION'
@@ -264,7 +272,6 @@ Describe 'GWM repository state integration' {
         $beforeHead = Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Local -Arguments @('rev-parse', 'HEAD')
 
         $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan'
-
         $run.ExitCode | Should Be 0
         (Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Local -Arguments @('rev-parse', 'HEAD')) | Should Be $beforeHead
         (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Local 'remote-only.txt')) | Should Be $false
@@ -344,6 +351,111 @@ Describe 'GWM repository state integration' {
         $report = Get-Content -LiteralPath (Join-Path $script:GwmFixture.Root 'reports/latest-sync.json') -Raw | ConvertFrom-Json
         $report.Summary.Failed | Should Be 1
         $report.Results[0].SyncStatus | Should Be 'FAILED'
+    }
+
+
+    It 'writes the configured default latest, history, HTML, and log artifacts from one run envelope' {
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan'
+
+        $run.ExitCode | Should Be 0
+        $reportDirectory = Join-Path $script:GwmFixture.Root 'reports'
+        $historyDirectory = Join-Path $reportDirectory 'history'
+        $latestJsonPath = Join-Path $reportDirectory 'latest-scan.json'
+        $latestHtmlPath = Join-Path $reportDirectory 'latest-scan.html'
+        $logDirectory = Join-Path $script:GwmFixture.Root 'logs'
+
+        (Test-Path -LiteralPath $latestJsonPath -PathType Leaf) | Should Be $true
+        (Test-Path -LiteralPath $latestHtmlPath -PathType Leaf) | Should Be $true
+        @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.json').Count | Should Be 1
+        @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.html').Count | Should Be 1
+        @(Get-ChildItem -LiteralPath $logDirectory -Filter 'gwm-scan-*.log').Count | Should Be 1
+        $logPath = (Get-ChildItem -LiteralPath $logDirectory -Filter 'gwm-scan-*.log')[0].FullName
+        $logEntries = @(Get-Content -LiteralPath $logPath | ForEach-Object { ConvertFrom-Json -InputObject $_ })
+        @($logEntries | Where-Object { $_.Event -eq 'RunStarted' }).Count | Should Be 1
+        @($logEntries | Where-Object { $_.Event -eq 'RunCompleted' }).Count | Should Be 1
+
+        $latest = Get-Content -LiteralPath $latestJsonPath -Raw | ConvertFrom-Json
+        $historyPath = @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.json')[0].FullName
+        $history = Get-Content -LiteralPath $historyPath -Raw | ConvertFrom-Json
+        $latest.SchemaVersion | Should Be '1.0'
+        $latest.RunId | Should Be $history.RunId
+        $latest.RepositoryCount | Should Be 1
+        $latest.Summary.UpToDate | Should Be 1
+        @($latest.OutputWarnings).Count | Should Be 0
+
+        $html = [System.IO.File]::ReadAllText($latestHtmlPath, [System.Text.Encoding]::UTF8)
+        $html | Should Match '<style>'
+        $html | Should Not Match '<script\b'
+    }
+
+    It 'honors JSON-only reporting, disabled history, and disabled logging without side effects' {
+        $reporting = @{
+            formats         = @('json')
+            outputDirectory = 'custom-reports'
+            keepHistory     = $false
+            retentionCount  = 0
+        }
+        $logging = @{
+            enabled        = $false
+            path           = 'custom-logs'
+            retentionCount = 0
+        }
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local -Reporting $reporting -Logging $logging
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan'
+        $run.ExitCode | Should Be 0
+        (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Root 'custom-reports/latest-scan.json') -PathType Leaf) | Should Be $true
+        (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Root 'custom-reports/latest-scan.html')) | Should Be $false
+        (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Root 'custom-reports/history')) | Should Be $false
+        (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Root 'custom-logs')) | Should Be $false
+    }
+
+    It 'returns exit code 1 and preserves repository results when an optional HTML output fails' {
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local
+        $reportDirectory = Join-Path $script:GwmFixture.Root 'reports'
+        New-Item -ItemType Directory -Path (Join-Path $reportDirectory 'latest-scan.html') -Force | Out-Null
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan'
+
+        $run.ExitCode | Should Be 1
+        $report = Get-Content -LiteralPath (Join-Path $reportDirectory 'latest-scan.json') -Raw | ConvertFrom-Json
+        $report.Results[0].Classification | Should Be 'UP_TO_DATE'
+        (@($report.OutputWarnings).Count -gt 0) | Should Be $true
+        ($report.OutputWarnings -join ' ') | Should Match 'Latest HTML report'
+    }
+
+    It 'returns exit code 2 and preserves repository results when required latest JSON cannot be written' {
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local
+        $reportPath = Join-Path $script:GwmFixture.Root 'reports'
+        [System.IO.File]::WriteAllText($reportPath, 'keep-this-sentinel')
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan'
+
+        $run.ExitCode | Should Be 2
+        [System.IO.File]::ReadAllText($reportPath) | Should Be 'keep-this-sentinel'
+        $run.Output | Should Match 'UP_TO_DATE'
+        $logPath = Join-Path $script:GwmFixture.Root 'logs'
+        @(Get-ChildItem -LiteralPath $logPath -Filter 'gwm-scan-*.log').Count | Should Be 1
+        $log = Get-Content -LiteralPath (Get-ChildItem -LiteralPath $logPath -Filter 'gwm-scan-*.log')[0].FullName -Raw
+        $log | Should Match '"UpToDate":1'
+    }
+
+    It 'keeps repository failure exit code 2 above an optional HTML output warning' {
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local
+        $missingRemote = Join-Path $script:GwmFixture.Root 'missing-remote.git'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Local -Arguments @('remote', 'set-url', 'origin', $missingRemote) | Out-Null
+        $reportDirectory = Join-Path $script:GwmFixture.Root 'reports'
+        New-Item -ItemType Directory -Path (Join-Path $reportDirectory 'latest-sync.html') -Force | Out-Null
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Sync'
+
+        $run.ExitCode | Should Be 2
+        $report = Get-Content -LiteralPath (Join-Path $reportDirectory 'latest-sync.json') -Raw | ConvertFrom-Json
+        $report.Summary.Failed | Should Be 1
+        $report.Results[0].SyncStatus | Should Be 'FAILED'
+        ($report.OutputWarnings -join ' ') | Should Match 'Latest HTML report'
     }
 
 }

@@ -35,7 +35,7 @@ function New-GwmSyncFixture {
     Invoke-GwmSyncTestGit -RepositoryPath $seed -Arguments @('push', '-u', 'origin', $branch) | Out-Null
     & git "--git-dir=$remote" symbolic-ref HEAD ("refs/heads/" + $branch) 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to set disposable remote HEAD.' }
-    & git clone $remote $local 2>&1 | Out-Null
+    Invoke-GwmSyncTestGit -RepositoryPath $root -Arguments @('clone', $remote, $local) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to clone disposable bare remote.' }
     Invoke-GwmSyncTestGit -RepositoryPath $local -Arguments @('config', 'user.name', 'GWM Sync Test') | Out-Null
     Invoke-GwmSyncTestGit -RepositoryPath $local -Arguments @('config', 'user.email', 'gwm-sync@example.invalid') | Out-Null
