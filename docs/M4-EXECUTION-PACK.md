@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** In progress — initial hardening implemented; Windows PowerShell 5.1 regression and scale baseline recorded; release packaging remains pending.
+**Status:** In progress — baseline audit and work planning.
 **Branch:** `feature/m4-release-hardening`
 **Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
 **Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
@@ -171,10 +171,10 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 
 ## 6. Initial audit notes
 
-- The exact recursive Git tree at branch HEAD `2df5642f641532344402e4a5bdae5cec1960db4e` contains no `.github` directory or workflow files. No repository-defined GitHub Actions workflow is currently present; no CI trigger or CI cost is active from this repository.
+- No GitHub Actions workflow definition was surfaced by the initial repository code searches. Confirm the actual `.github/workflows` inventory before making a definitive absence claim or proposing triggers.
 - Existing integration tests invoke `powershell.exe` explicitly in at least one entry-point helper; assess whether this prevents meaningful PowerShell 7 test coverage.
 - Existing automated tests cover many Git safety, report, retention, selection, and output-failure cases. M4 should extend coverage only where the audit identifies a gap.
-- README status now records M1–M4 progress, including the M3 merge and current M4 verification position.
+- The current README's status section does not yet include the M3 completion record, although the roadmap and M3 execution pack do.
 - The user has reported preference for controlling CI usage/cost. CI must be evaluated with that constraint; do not trigger paid/metered automation without the required approval.
 
 ## 7. Verification record
@@ -182,13 +182,11 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 | Check | Result | Environment / evidence |
 |---|---|---|
 | Baseline branch/commit | Confirmed | `main` at `909946452111859b66afc6e337fbd8cc7b1c5878` |
-| Current M4 branch HEAD | Confirmed | `2df5642f641532344402e4a5bdae5cec1960db4e` |
-| Full Pester suite | Passed by user | 96 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` |
-| Diff whitespace check | Passed by user | `git diff --check main...HEAD` completed without reported errors at the same checkpoint |
-| Scale harness | Passed with expected attention outcome | 10/50/100 disposable local repositories; 0 failed in all runs; exit code 1 because all fixtures lacked upstreams; one run only, preliminary measurements recorded below |
-| PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
-| GitHub Actions inventory | Confirmed absent | Recursive Git tree at current branch HEAD contains no `.github` directory or workflow files |
-| Package validation | Not run | No package builder or release archive exists yet; clean-extract validation remains pending |
+| M3 full Pester suite | Historical pass | User-reported: 93 passed, 0 failed, 0 skipped; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0 |
+| PowerShell 7 | Not run | Requires a PowerShell 7 environment |
+| M4 tests | Not run | No M4 implementation yet |
+| CI | Not verified | Workflow inventory still to be confirmed |
+| Package validation | Not run | Release packaging work not started |
 
 ## 8. Out of scope and approvals
 
@@ -200,7 +198,7 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 
 ## 9. Current next action
 
-Complete the remaining release-readiness audit, reconcile the security and packaging findings, then build and validate a portable ZIP candidate from an explicit allowlist. Do not publish or tag without separate approval.
+Complete the source-level M4 audit and confirm the repository automation inventory. Then record prioritized findings and define the first implementation batch before changing runtime behavior.
 
 
 ## 10. Initial source audit findings
