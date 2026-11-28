@@ -188,7 +188,7 @@ The baseline M3 result was 93/93. The current M4 full-suite result is recorded i
 | PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
 | GitHub Actions inventory | Confirmed absent | Recursive Git tree at the reviewed branch revision contains no `.github` directory or workflow files |
 | Package builder | Passed by user | Builder completed successfully; generated `dist/GWM-portable.zip` and SHA-256 sidecar. Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046` |
-| Package validation | Partially passed by user | Full-suite packaging tests passed; ZIP contents were inspected; extracted package in a path containing spaces and `GWM\\Start-GWM.cmd -Help` worked. Initialization/no-overwrite and Scan from the extracted package have not yet been verified |
+| Package validation | Partially passed by user | Full-suite packaging tests passed; ZIP contents were inspected; extracted package in a path containing spaces and `GWM\Start-GWM.cmd -Help` worked. Initialization/no-overwrite and Scan from the extracted package have not yet been verified |
 
 ## 8. Out of scope and approvals
 
@@ -322,7 +322,7 @@ PowerShell 7 is not installed or available in the user's current environment. It
 - Package builder completed successfully and produced `dist/GWM-portable.zip` plus its SHA-256 sidecar.
 - Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`.
 - ZIP entry listing was inspected; expected launcher, source, config template, and docs were present with Windows ZIP path separators.
-- Package was extracted to a temporary directory whose path contains spaces. `GWM\\Start-GWM.cmd -Help` completed successfully.
+- Package was extracted to a temporary directory whose path contains spaces. `GWM\Start-GWM.cmd -Help` completed successfully.
 - Initialization/no-overwrite and Scan from the extracted package have not yet been verified. These remain the final packaging acceptance checks.
 
 ### Remaining verification gate
