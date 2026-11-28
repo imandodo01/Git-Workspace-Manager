@@ -52,4 +52,5 @@
 | Date | Change | Evidence / reason |
 |---|---|---|
 | 2026-11-28 | Initial M4 matrix | Established explicit distinction between target and tested environments |
-| 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 / CI limitations |
+| 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 limitation |
+| 2026-11-28 | Initial CI validation | Added PR #11 workflow; first hosted Windows PowerShell 5.1 run passed 100/100 tests. Workflow merge remains pending; `actions/checkout@v4` emitted a non-blocking Node.js 20 deprecation warning. |
