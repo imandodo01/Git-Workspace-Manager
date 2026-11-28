@@ -148,3 +148,41 @@ Do not call an MVP release-ready until:
 - Verify Help works when settings are missing or invalid.
 - Verify VS Code opening targets exactly one repository, does not invoke Scan or Sync, and gives an actionable error when `code` is unavailable.
 - Verify incompatible parameter combinations return a non-zero exit code.
+
+
+## 10. M4 release-hardening verification
+
+### Runtime compatibility
+- Run `Invoke-Pester .\\tests` under Windows PowerShell 5.1 / Pester 3.4.
+- Run the same suite under the selected PowerShell 7 version with a compatible Pester version.
+- Entry-point integration helpers must launch the same PowerShell edition as the current test host.
+- Record OS build, architecture, PowerShell, Pester, and Git versions against the exact tested commit.
+- Exercise Help, Initialize/no-overwrite, Scan, selective Scan, and VS Code CLI behavior in each claimed runtime where applicable.
+- Invoke `Start-GWM.cmd` separately to verify the Windows PowerShell launcher contract; direct `pwsh -File scripts/GWM.ps1` verifies PowerShell 7 behavior.
+
+### Configuration and workspace boundary
+- Reject non-boolean `workspace.recursiveDiscovery` values.
+- Read UTF-8 settings/registry files containing non-ASCII paths consistently.
+- Reject registry paths that cross a junction or symbolic-link segment beneath the workspace.
+- Do not descend into reparse-point directories during automatic discovery.
+- Keep the configured workspace root itself as the explicit trust boundary.
+
+### Artifact retention
+- Preserve unrelated files, directories, malformed names, and reparse points.
+- Revalidate a retention candidate as a regular non-reparse-point file immediately before deletion.
+- Verify zero retention remains a no-op.
+
+### Scale measurement
+Use the opt-in disposable benchmark:
+
+```powershell
+.\\tests\\Measure-GWM.Scale.ps1
+```
+
+The default run measures 10, 50, and 100 local repositories. It creates isolated repositories and configuration under a unique temporary directory, runs Scan only, validates report counts, emits JSON measurements, and removes only its own temporary fixture. It does not use the configured live workspace or perform network fetches. Record machine/runtime/Git details with the output; compare results only across reasonably comparable environments.
+
+### CI cost and triggers
+- Inspect the exact workflow inventory and repository Actions settings before adding or triggering automation.
+- Prefer local verification first.
+- Do not introduce push, pull-request, schedule, or recurring triggers without reviewing expected run frequency and obtaining required cost approval.
+- If a workflow is accepted, keep the matrix minimal and bind each result to its tested SHA.
