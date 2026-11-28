@@ -106,6 +106,70 @@ Describe 'GWM reporting and logging configuration' {
         }
     }
 
+    It 'rejects non-boolean recursiveDiscovery values' {
+        $invalidCases = @('yes', 1)
+        foreach ($value in $invalidCases) {
+            $fixture = New-GwmConfigurationFixture -Overrides @{ workspace = @{ root = 'workspace'; recursiveDiscovery = $value } }
+            try {
+                { Get-GwmConfiguration -ProjectRoot $fixture.ProjectRoot } | Should Throw
+            }
+            finally {
+                if (Test-Path -LiteralPath $fixture.ProjectRoot) { Remove-Item -LiteralPath $fixture.ProjectRoot -Recurse -Force }
+            }
+        }
+    }
+
+    It 'reads UTF-8 configuration paths containing non-ASCII characters' {
+        $fixture = New-GwmConfigurationFixture
+        try {
+            $unicodeWorkspace = Join-Path $fixture.ProjectRoot ('workspace-' + [char]0x00E9)
+            [void][System.IO.Directory]::CreateDirectory($unicodeWorkspace)
+            $settings = @{
+                workspace = @{ root = $unicodeWorkspace; recursiveDiscovery = $true }
+                git = @{ defaultRemote = 'origin'; syncStrategy = 'ff-only' }
+            }
+            $json = ConvertTo-Json -InputObject $settings -Depth 8
+            [System.IO.File]::WriteAllText(
+                (Join-Path $fixture.ProjectRoot 'config/settings.json'),
+                $json,
+                (New-Object System.Text.UTF8Encoding($false))
+            )
+
+            $configuration = Get-GwmConfiguration -ProjectRoot $fixture.ProjectRoot
+            $configuration.WorkspaceRoot | Should Be $unicodeWorkspace
+        }
+        finally {
+            if (Test-Path -LiteralPath $fixture.ProjectRoot) { Remove-Item -LiteralPath $fixture.ProjectRoot -Recurse -Force }
+        }
+    }
+
+    It 'rejects repository registry paths that cross a junction outside the workspace' {
+        $fixture = New-GwmConfigurationFixture
+        $outside = Join-Path $fixture.ProjectRoot 'outside-repository'
+        $junction = Join-Path $fixture.WorkspaceRoot 'linked-repository'
+        try {
+            [void][System.IO.Directory]::CreateDirectory($outside)
+            $mklinkOutput = @(& cmd.exe /c mklink /J "`"$junction`"" "`"$outside`"" 2>&1)
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $junction)) {
+                throw ("Unable to create disposable junction for this test: {0}" -f ($mklinkOutput -join ' '))
+            }
+
+            $registry = @{ repositories = @(@{ name = 'external-link'; path = 'linked-repository'; enabled = $true }) } | ConvertTo-Json -Depth 5
+            [System.IO.File]::WriteAllText((Join-Path $fixture.ProjectRoot 'config/repositories.json'), $registry, (New-Object System.Text.UTF8Encoding($false)))
+            $configuration = Get-GwmConfiguration -ProjectRoot $fixture.ProjectRoot
+            { Find-GwmRepositories -Configuration $configuration } | Should Throw
+
+            [System.IO.Directory]::CreateDirectory((Join-Path $outside '.git')) | Out-Null
+            Remove-Item -LiteralPath (Join-Path $fixture.ProjectRoot 'config/repositories.json') -Force
+            $discovered = @(Find-GwmRepositories -Configuration $configuration)
+            $discovered.Count | Should Be 0
+        }
+        finally {
+            if (Test-Path -LiteralPath $junction) { & cmd.exe /c rmdir "`"$junction`"" | Out-Null }
+            if (Test-Path -LiteralPath $fixture.ProjectRoot) { Remove-Item -LiteralPath $fixture.ProjectRoot -Recurse -Force }
+        }
+    }
+
     It 'rejects invalid booleans and retention counts' {
         $invalidCases = @(
             @{ reporting = @{ keepHistory = 'yes' } },

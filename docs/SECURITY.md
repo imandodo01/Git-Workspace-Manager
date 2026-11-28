@@ -16,7 +16,9 @@ GWM runs locally and invokes the installed Git CLI. It does not require a server
 
 - Invoke Git with safely separated arguments rather than concatenating untrusted strings into a shell command.
 - Treat repository paths, branch names, remote names, and Git output as untrusted data.
-- Validate paths and enforce the configured workspace boundary.
+- Validate paths and enforce the configured workspace boundary for both registry entries and discovered repositories.
+- Reject registered repository paths that traverse an existing reparse-point segment beneath the workspace; discovery does not descend into reparse-point directories.
+- The configured workspace root itself is the explicit trust boundary.
 - Do not execute commands or scripts discovered inside managed repositories.
 
 ## 4. HTML and JSON reports

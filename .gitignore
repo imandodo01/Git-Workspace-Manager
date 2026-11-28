@@ -7,6 +7,7 @@
 !/reports/.gitkeep
 /logs/*
 !/logs/.gitkeep
+/dist/
 
 # PowerShell/editor/OS
 *.log

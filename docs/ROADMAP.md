@@ -13,7 +13,7 @@ The delivery plan uses four product milestones. M1, M2, and M3 are complete and 
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
 | M2 — Reporting & Observability | Complete; merged to `main` via PR #8 (`227e9d5`) | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | M2 verification evidence and limitations are documented |
 | M3 — Workflow & Usability | Complete; merged to `main` via PR #9 (`b4d5618`) | Common repository workflows require less manual effort | Selective repository operations, safe initialization, explicit VS Code opening, help and CLI usability | Automated and manual workflow acceptance checks pass without weakening M1 safety boundaries |
-| M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
+| M4 — Release & Hardening | Implementation and verification complete; final branch review and release decision pending | Establish evidence for a reliable, secure, compatible, distributable GWM v1.0 candidate | PowerShell compatibility, reliability/edge cases, scale/performance, security review, test/CI readiness, documentation, packaging | M4 execution-pack acceptance criteria pass; release/tag/merge remain separately approved |
 
 ## M2 implementation snapshot
 
@@ -42,6 +42,10 @@ Implementation and local verification are complete on `feature/m3-workflow-usabi
 - PowerShell 7 compatibility, CI, and release readiness are not claimed.
 
 See [M3 Execution Pack](M3-EXECUTION-PACK.md) for the detailed evidence and limitations. M3 was merged into `main` through PR #9.
+
+## M4 execution
+
+M4 has been approved. Windows PowerShell 5.1 full regression is 98/98 passing, the 10/50/100-repository Scan baseline is recorded, and the portable ZIP builder/package tests plus clean-extract Help, Initialize/no-overwrite, and Scan smoke tests have passed. PowerShell 7 remains unverified. Final branch review and the separate merge/release decision remain. Evidence and remaining gates are recorded in the [M4 Execution Pack](M4-EXECUTION-PACK.md) and [Compatibility](COMPATIBILITY.md).
 
 ## Delivery approach
 
