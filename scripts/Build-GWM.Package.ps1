@@ -91,16 +91,16 @@ try {
         (New-Object System.Text.UTF8Encoding($false))
     )
 
-    if ([System.IO.File]::Exists($archivePath)) {
-        [System.IO.File]::Move($archivePath, $backupArchive)
-        $backedUpArchive = $true
-    }
-    if ([System.IO.File]::Exists($checksumPath)) {
-        [System.IO.File]::Move($checksumPath, $backupChecksum)
-        $backedUpChecksum = $true
-    }
-
     try {
+        if ([System.IO.File]::Exists($archivePath)) {
+            [System.IO.File]::Move($archivePath, $backupArchive)
+            $backedUpArchive = $true
+        }
+        if ([System.IO.File]::Exists($checksumPath)) {
+            [System.IO.File]::Move($checksumPath, $backupChecksum)
+            $backedUpChecksum = $true
+        }
+
         [System.IO.File]::Move($stagedArchive, $archivePath)
         $publishedArchive = $true
         [System.IO.File]::Move($stagedChecksum, $checksumPath)
