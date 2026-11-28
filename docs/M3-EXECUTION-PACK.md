@@ -1,6 +1,6 @@
 # M3 — Workflow & Usability Execution Pack
 
-**Status:** Implementation and local verification complete; awaiting final diff review and integration.
+**Status:** Implementation and local verification complete; PR #9 is open for review.
 **Branch:** `feature/m3-workflow-usability`
 **Base:** `98c79e3e9de62ee0d828cff0b40c766610de2dd4`
 **Verified implementation SHA:** `96a8c01555c100617cc24d6ff3a1f4ba42766c0b`
@@ -52,9 +52,9 @@ Coverage includes CLI setup/help, reporting/logging, repository state integratio
 ## Repository and automation notes
 
 - At implementation verification, the feature branch was 16 commits ahead of `main` and 0 behind. Three documentation-only closeout commits were added afterward.
-- The repository root on the feature branch has no `.github` directory; no GitHub Actions workflow files were found. The documentation-only closeout update therefore has no repository workflow trigger identified.
-- No PR has been created and no merge has been performed.
+- The repository root on the feature branch has no `.github` directory; no GitHub Actions workflow files were found. No workflow run was triggered for PR #9.
+- PR #9 is open against `main`; no merge has been performed.
 
 ## Limitations
 
-PowerShell 7 compatibility, CI, and release readiness are not claimed. M3 completion does not imply M4 release readiness. Perform final diff review before opening the PR or merging.
+PowerShell 7 compatibility, CI, and release readiness are not claimed. M3 completion does not imply M4 release readiness. Complete PR review and obtain approval before merging.
