@@ -41,7 +41,7 @@
 - M3 did not verify PowerShell 7 compatibility.
 - The M3 verification record did not capture the Windows OS build or Git version.
 - No CI verification is recorded at the M4 baseline.
-- Portable ZIP builder and package tests passed on Windows PowerShell 5.1; clean-extract Help smoke test passed from a path containing spaces. Initialization/no-overwrite and Scan from the extracted package remain unverified.
+- Portable ZIP builder and package tests passed on Windows PowerShell 5.1. From a clean extraction under a path containing spaces, Help, Initialize/no-overwrite, and Scan smoke tests passed. Scan generated JSON and HTML reports for one disposable repository; the expected no-upstream attention outcome had zero failed repositories, and before/after Git checks confirmed no repository mutation.
 
 ## Change history
 
@@ -50,4 +50,4 @@
 | 2026-11-28 | Initial matrix | Created for M4; records existing M3 evidence and explicit verification gaps |
 | 2026-11-28 | M4 PowerShell 5.1 run | 98 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code/test SHA recorded above |
 
-| 2026-11-28 | Portable package smoke test | Package built and checksum recorded; extracted launcher Help passed from a path containing spaces. Initialization and Scan smoke tests remain pending. |
+| 2026-11-28 | Portable package smoke tests | Extracted-package Help, Initialize/no-overwrite, and Scan passed from a temporary path containing spaces. Scan generated JSON/HTML reports; disposable repository HEAD and working tree remained unchanged. |
