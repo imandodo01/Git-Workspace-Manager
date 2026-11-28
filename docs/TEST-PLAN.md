@@ -137,3 +137,14 @@ Do not call an MVP release-ready until:
 - README setup and usage instructions are accurate.
 - No personal paths, credentials, or machine-specific repository lists are tracked.
 - Final diff and Git status have been reviewed.
+
+
+## 9. M3 workflow verification
+
+- Verify selective Scan and Sync process only the exact selected repositories.
+- Verify all selected names are validated before any Git operation; invalid, duplicate, and ambiguous selections fail closed.
+- Verify reports distinguish discovered and selected repository counts and preserve the legacy repository result count.
+- Verify initialization creates settings from the example and never overwrites an existing file.
+- Verify Help works when settings are missing or invalid.
+- Verify VS Code opening targets exactly one repository, does not invoke Scan or Sync, and gives an actionable error when `code` is unavailable.
+- Verify incompatible parameter combinations return a non-zero exit code.

@@ -38,7 +38,7 @@ Launcher (CMD) / PowerShell entry point
 
 ### Entry point
 - `Start-GWM.cmd`: double-click launcher.
-- `scripts/GWM.ps1`: command-line entry point and explicit Scan / Sync mode routing. Scan is the default.
+- `scripts/GWM.ps1`: command-line entry point for help, safe initialization, explicit VS Code opening, and Scan / Sync routing. Scan is the default.
 
 ### Configuration
 - Loads local settings and repository registry.
@@ -86,9 +86,8 @@ Launcher (CMD) / PowerShell entry point
 - Logging and retention failures are surfaced as output warnings and do not alter repository outcomes.
 
 ### VS Code integration
-- Optional integration through the `code` CLI is a future M3 capability.
-- Opening a repository is an explicit user action or a deliberate configured behavior.
-- No automatic mass-opening.
+- Explicit `-OpenRepository <name>` uses the `code` CLI to open one validated repository in a new window.
+- Opening a repository is independent from Scan and Sync; no automatic or mass-opening occurs.
 
 ## 3. Data flow and safety boundaries
 
