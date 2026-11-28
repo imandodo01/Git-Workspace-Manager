@@ -420,7 +420,7 @@ Describe 'GWM repository state integration' {
         $run.ExitCode | Should Be 1
         $report = Get-Content -LiteralPath (Join-Path $reportDirectory 'latest-scan.json') -Raw | ConvertFrom-Json
         $report.Results[0].Classification | Should Be 'UP_TO_DATE'
-        @($report.OutputWarnings).Count | Should BeGreaterThan 0
+        (@($report.OutputWarnings).Count -gt 0) | Should Be $true
         ($report.OutputWarnings -join ' ') | Should Match 'Latest HTML report'
     }
 
