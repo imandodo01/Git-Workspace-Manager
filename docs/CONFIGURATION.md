@@ -20,8 +20,10 @@ The settings loader validates workspace, Git, reporting, and logging settings. U
 
 - `workspace.root` is required and may be absolute or relative to `ProjectRoot`.
 - The resolved workspace directory must already exist.
-- `recursiveDiscovery` defaults to `true`.
+- `recursiveDiscovery` defaults to `true` and must be a JSON boolean.
+- Discovery skips reparse-point directories so junctions and symbolic links beneath the workspace are not followed.
 - `excludedDirectories` defaults to `.git`, `node_modules`, `vendor`, and `.venv`.
+- Settings and repository registry JSON are read as UTF-8.
 
 ### Git
 
