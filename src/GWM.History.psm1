@@ -185,6 +185,10 @@ function Invoke-GwmHistoryRetention {
                     if (-not $parent.Equals($root, [System.StringComparison]::OrdinalIgnoreCase) -or [System.IO.Path]::GetFileName($candidate) -cnotmatch $pattern) {
                         throw 'Retention candidate failed final ownership/path validation.'
                     }
+                    $current = Get-Item -LiteralPath $candidate -Force -ErrorAction Stop
+                    if ($current.PSIsContainer -or (($current.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
+                        throw 'Retention candidate is no longer a regular non-reparse-point file.'
+                    }
                     [System.IO.File]::Delete($candidate)
                     $result.DeletedCount++
                 }
