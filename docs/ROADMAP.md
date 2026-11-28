@@ -4,14 +4,14 @@
 
 Git Workspace Manager (GWM) is a Windows-first, local utility for inspecting and safely synchronizing multiple Git repositories. It remains independent from DevEnv Manager. Integration or consolidation is only a future option to reassess after both tools mature; it is not part of this roadmap.
 
-The delivery plan uses four product milestones. M1 is complete. M2 implementation, local verification, documentation review, and closeout commit `a5781a8` are complete on `feature/m2-reporting-observability`; PR #8 is awaiting integration into `main`.
+The delivery plan uses four product milestones. M1 and M2 are complete and merged to `main`; M2 was integrated by PR #8 as commit `227e9d5c1aa5979258ed31ad5d962d90421bc369`.
 
 ## Milestones
 
 | Milestone | Status | Outcome | Scope | Exit condition |
 |---|---|---|---|---|
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
-| M2 — Reporting & Observability | Implementation, local verification, manual offline HTML inspection, documentation review, and closeout commit complete; PR #8 awaiting merge | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | Reviewed implementation is integrated into `main`; evidence and verification limits are documented |
+| M2 — Reporting & Observability | Complete; merged to `main` via PR #8 (`227e9d5`) | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | M2 verification evidence and limitations are documented |
 | M3 — Workflow & Usability | Planned | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
 | M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
 

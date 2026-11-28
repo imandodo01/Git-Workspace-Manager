@@ -498,3 +498,17 @@ The integration fixture remains isolated to a temporary workspace and disposable
 - PowerShell 7 compatibility has not been tested.
 - The pre-commit `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for `docs/M2-CLOSEOUT.md`, `docs/M2-PLAN.md`, and `docs/ROADMAP.md`.
 - The earlier M2-E4 checkpoint above is retained as a historical record of the state before the closeout commit was created.
+
+
+## M2 merge closeout — 2026-11-28
+
+**Status: M2 complete and integrated into `main`.**
+
+- Implementation PR #8 (`feat(m2): complete reporting and observability`) was squash-merged.
+- Merge commit: `227e9d5c1aa5979258ed31ad5d962d90421bc369`.
+- The merge includes the implementation closeout commit `a5781a8` and documentation reconciliation commit `9606a89`.
+- The earlier planning-only PR #7 was closed as superseded; it was not merged separately.
+- Local verification evidence remains 22 integration tests and 77 full-suite tests passing on Windows PowerShell 5.1 / Pester 3.4.0. No CI or PowerShell 7 result is claimed.
+- Manual offline HTML inspection covered Scan and Sync; empty-result output was covered by an automated renderer test but not separately inspected in a browser.
+- The pre-commit whitespace check found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for three documentation files.
+- M3 is the next planned milestone. M2 is closed; no v1.0 release is implied.

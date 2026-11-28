@@ -2,7 +2,7 @@
 
 **Checkpoint date:** 2026-11-28  
 **Branch:** `feature/m2-reporting-observability`  
-**State:** M2 implementation, local verification, manual offline HTML inspection, documentation review, and final code-diff review are complete. Closeout commit `a5781a8` is pushed; PR #8 is open for integration into `main`.
+**State:** M2 implementation, local verification, manual offline HTML inspection, documentation review, and final code-diff review are complete. PR #8 was squash-merged into `main` as commit `227e9d5c1aa5979258ed31ad5d962d90421bc369`.
 **Feature-branch base commit:** `0a87e1de41954673f417a031aaed9ed2030033a5` (`feat(reporting): complete M2 reporting and observability`).
 **Closeout commit:** `a5781a8` (`feat(m2): finalize reporting and observability`), containing the five source/test follow-up changes and synchronized M2 documentation.
 
@@ -88,4 +88,4 @@ Manual offline inspection of generated Scan and Sync HTML reports passed:
 
 The empty-result renderer has automated test coverage, but its output was not separately opened in a browser. PowerShell 7 compatibility and CI status are not claimed. The reported automated results are from Windows PowerShell 5.1 / Pester 3.4.0.
 
-The final code and documentation diffs were reviewed. Closeout commit `a5781a8` has been pushed to `feature/m2-reporting-observability`; PR #8 is open against `main`. M2 is not yet recorded as merged or released.
+The final code and documentation diffs were reviewed. Closeout commit `a5781a8` and the documentation correction commit `9606a89` were included in PR #8, which was squash-merged into `main` as `227e9d5c1aa5979258ed31ad5d962d90421bc369`. M2 is merged; no v1.0 release is claimed.
