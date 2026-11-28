@@ -187,8 +187,8 @@ The baseline M3 result was 93/93. The current M4 full-suite result is recorded i
 | Scale harness | Passed with expected attention outcome | 10/50/100 disposable local repositories; 0 failed in all runs; exit code 1 because all fixtures lacked upstreams; one run only, preliminary measurements recorded below |
 | PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
 | GitHub Actions inventory | Confirmed absent | Recursive Git tree at the reviewed branch revision contains no `.github` directory or workflow files |
-| Package builder | Passed by user | Builder completed successfully; generated `dist/GWM-portable.zip` and SHA-256 sidecar. Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046` |
-| Package validation | Partially passed by user | Full-suite packaging tests passed; ZIP contents were inspected; extracted package in a path containing spaces and `GWM\Start-GWM.cmd -Help` worked. Initialization/no-overwrite and Scan from the extracted package have not yet been verified |
+| Package builder | Passed by user on the prior builder revision | Generated `dist/GWM-portable.zip` and SHA-256 sidecar. SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`. The revised forced-replacement path requires retesting |
+| Package validation | Passed by user on the prior builder revision | Full-suite packaging tests passed; ZIP contents were inspected; extracted package in a path containing spaces passed Help, Initialize/no-overwrite, and Scan. The disposable repository remained unchanged. Final-review changes to forced replacement now require focused retesting |
 
 ## 8. Out of scope and approvals
 
