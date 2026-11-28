@@ -13,7 +13,7 @@ Describe 'GWM portable package builder' {
             Add-Type -AssemblyName System.IO.Compression.FileSystem
             $zip = [System.IO.Compression.ZipFile]::OpenRead($result.Archive)
             try {
-                $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+                $entries = @($zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
                 ($entries -contains 'GWM/Start-GWM.cmd') | Should Be $true
                 ($entries -contains 'GWM/src/GWM.Core.psm1') | Should Be $true
                 ($entries -contains 'GWM/config/settings.example.json') | Should Be $true
