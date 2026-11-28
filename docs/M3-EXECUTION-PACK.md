@@ -1,9 +1,9 @@
 # M3 — Workflow & Usability Execution Pack
 
-**Status:** Implementation in progress; local verification pending.
+**Status:** Implementation and local verification complete; awaiting final diff review and integration.
 **Branch:** `feature/m3-workflow-usability`
 **Base:** `98c79e3e9de62ee0d828cff0b40c766610de2dd4`
-**Current implementation checkpoint:** `5a0c684a0bbc2e7a3de244c6a75277dfb5a79ba0`
+**Verified implementation SHA:** `96a8c01555c100617cc24d6ff3a1f4ba42766c0b`
 
 ## Accepted CLI contract
 
@@ -28,27 +28,33 @@
 - Explicit VS Code opening and configuration-independent help.
 - README, specification, architecture, configuration, roadmap, and test-plan updates.
 
-## Tests added; execution pending
+## Automated verification
 
-- `tests/GWM.Selection.Tests.ps1`: selection matching, ordering, invalid/duplicate/ambiguous names, and report metadata.
-- `tests/GWM.Cli.Tests.ps1`: Help without settings, initialization, no-overwrite behavior, parameter conflict, and VS Code CLI invocation through a stub.
-- `tests/GWM.Integration.Tests.ps1`: invalid-selection preflight (Git trace), selective Scan, comma-separated selection, and selective Sync preserving unselected repositories.
+Verified against implementation commit `96a8c01555c100617cc24d6ff3a1f4ba42766c0b` on the user's Windows workspace:
 
-## Required verification before PR or merge
+- Windows PowerShell: `5.1.26100.9818`
+- Pester: `3.4.0`
+- `Invoke-Pester .\tests`: **93 passed, 0 failed, 0 skipped**
+- `git diff --check`: passed
+- User reported the branch working tree clean at verification.
 
-Run on the Windows development workspace using the supported baseline:
+Coverage includes CLI setup/help, reporting/logging, repository state integration, selective Scan/Sync, selection validation/preflight, and safety primitives.
 
-```powershell
-Invoke-Pester .\tests
-git diff --check
-git status --short --branch
-```
+## Manual verification
 
-Record the exact branch SHA, PowerShell version, Pester version, and test results. Also manually verify:
-- Help works when settings are missing.
-- Initialization preserves an existing settings file and the generated template can be edited and used.
-- VS Code opens the requested repository only; confirm the real installed `code` CLI behavior.
-- Scan remains offline/read-only and Sync retains all M1/M2 safety boundaries.
-- JSON and HTML reports correctly show discovered/selected counts and selected names.
+- **Help without settings — PASS:** `Start-GWM.cmd -Help`; exit code 0.
+- **Fresh initialization — PASS:** initialized a temporary test project from the example template and received the expected workspace setup guidance.
+- **No-overwrite protection — PASS:** second initialization returned exit code 2 and the settings file SHA-256 remained unchanged.
+- **Real VS Code integration — PASS:** `Start-GWM.cmd -OpenRepository "Tymetry-web"`; GWM reported that the repository opened and returned exit code 0. User confirmed VS Code opened.
+- **Selective Scan and report metadata — PASS:** 19 repositories discovered, 1 selected (`Tymetry-web`), 1 result row, status `UP_TO_DATE`; JSON and HTML showed the correct discovered/selected counts and selected repository name.
+- Sync safety boundaries are covered by the automated integration suite, including selective Sync and preservation of unselected repositories. No live-workspace Sync was performed.
 
-PowerShell 7 compatibility, CI, and release readiness are not claimed. Do not create a review-ready PR or merge until applicable local verification and final diff review are complete.
+## Repository and automation notes
+
+- The feature branch is 16 commits ahead of `main` and 0 behind at the time of the last comparison.
+- The repository root on the feature branch has no `.github` directory; no GitHub Actions workflow files were found. The documentation-only closeout update therefore has no repository workflow trigger identified.
+- No PR has been created and no merge has been performed.
+
+## Limitations
+
+PowerShell 7 compatibility, CI, and release readiness are not claimed. M3 completion does not imply M4 release readiness. Perform final diff review before opening the PR or merging.
