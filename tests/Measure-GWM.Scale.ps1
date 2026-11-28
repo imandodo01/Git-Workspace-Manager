@@ -30,7 +30,6 @@ if ($RepositoryCounts.Count -eq 0 -or @($RepositoryCounts | Where-Object { $_ -l
 }
 
 $counts = @($RepositoryCounts | Sort-Object -Unique)
-$maximumCount = [int]($counts | Measure-Object -Maximum).Maximum
 $projectRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('gwm-scale-' + [guid]::NewGuid().ToString('N'))
 $workspaceRoot = Join-Path $projectRoot 'workspace'
 $configDirectory = Join-Path $projectRoot 'config'
