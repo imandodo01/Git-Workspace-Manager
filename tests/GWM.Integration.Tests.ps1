@@ -107,7 +107,8 @@ function Invoke-GwmEntryPoint {
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint @arguments 2>&1)
+        $powerShellExecutable = if ($PSVersionTable.PSEdition -eq 'Core') { Join-Path $PSHOME 'pwsh.exe' } else { Join-Path $PSHOME 'powershell.exe' }
+        $output = @(& $powerShellExecutable -NoProfile -ExecutionPolicy Bypass -File $entryPoint @arguments 2>&1)
         $exitCode = $LASTEXITCODE
     }
     finally {
