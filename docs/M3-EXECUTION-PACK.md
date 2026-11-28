@@ -52,4 +52,3 @@ Record the exact branch SHA, PowerShell version, Pester version, and test result
 - JSON and HTML reports correctly show discovered/selected counts and selected names.
 
 PowerShell 7 compatibility, CI, and release readiness are not claimed. Do not create a review-ready PR or merge until applicable local verification and final diff review are complete.
-
