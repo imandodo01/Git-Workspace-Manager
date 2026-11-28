@@ -65,7 +65,7 @@ All results below were reported by the user from the Windows environment and rec
 | Extracted-package Initialize | **Passed** | Initialize completed successfully |
 | Extracted-package Scan | **Passed** | Scan completed and generated HTML, JSON, and log artifacts |
 | PowerShell 7 | **Not tested** | Runtime unavailable in the user's test environment |
-| GitHub Actions / CI | **Not run; no workflow configured** | Reviewed repository tree contained no `.github` workflow directory |
+| GitHub Actions PR validation | **Passed (first run)** | PR #11, run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506): Windows PowerShell 5.1 / Pester 3.4.0; 100 passed, 0 failed, 0 skipped. Workflow is proposed in PR #11 and not yet merged to `main`. |
 
 The package smoke-test record confirms the three CLI entry scenarios and artifact generation. The detailed earlier disposable-repository preservation check is historical evidence for the previous package-builder revision; do not use it as proof of the final forced-replacement rollback path.
 
@@ -77,7 +77,7 @@ The package smoke-test record confirms the three CLI entry scenarios and artifac
 - Git 2.45.1.windows.1 was present during the final test session.
 - Scale results are preliminary single-run measurements, not formal limits.
 - The source-level security review is not a penetration test.
-- No CI result is claimed. No GitHub Actions workflow was present in the reviewed repository tree.
+- A minimal PR-only Windows PowerShell 5.1 / Pester 3.4.0 workflow is proposed in PR #11. Its first hosted run passed 100/100 tests; the workflow is not yet merged to `main`.
 
 See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 
@@ -88,7 +88,7 @@ See [Compatibility Matrix](COMPATIBILITY.md) for the concise environment matrix.
 - No reset, clean, stash, rebase, commit, push, force-push, automatic conflict resolution, or automatic repair.
 - Tests use disposable local Git repositories, never the user's live workspace as a destructive fixture.
 - GWM remains independent from DevEnv Manager.
-- No recurring or push/PR-triggered CI automation was introduced.
+- No scheduled or push-to-main CI automation was introduced. A PR-only validation workflow is proposed separately in PR #11; its first run passed.
 
 ## 6. Release decision
 
