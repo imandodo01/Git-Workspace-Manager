@@ -40,7 +40,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 ## Quick start
 
 1. Clone the repository's `main` branch.
-2. Copy `config/settings.example.json` to `config/settings.json`.
+2. Run `.\Start-GWM.cmd -Initialize` to create `config/settings.json` from the example template. This command never overwrites an existing settings file.
 3. Set `workspace.root` to an existing workspace directory.
 4. Leave `config/repositories.json` absent to use discovery mode; create it only when you want an explicit repository list.
 5. Run a local-only scan:
@@ -55,7 +55,25 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
    .\Start-GWM.cmd -Mode Sync
    ```
 
-7. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
+7. Open one repository in VS Code only when explicitly requested:
+
+   ```powershell
+   .\Start-GWM.cmd -OpenRepository Tymetry
+   ```
+
+   This action opens one repository and does not run Scan or Sync. Use `.\Start-GWM.cmd -Help` to view usage without requiring configuration.
+
+8. Optionally limit Scan or Sync to named repositories:
+
+   ```powershell
+   .\Start-GWM.cmd -Mode Scan -Repository Tymetry
+   .\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma
+   .\Start-GWM.cmd -Mode Sync -Repository Tymetry
+   ```
+
+   Repository names are matched exactly (case-insensitively). Unknown, duplicate, or ambiguous names are rejected before any repository Git operation. Without `-Repository`, GWM processes all discovered repositories.
+
+9. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
 
 Scan is the default and does not fetch or change repositories. It compares local branches with the currently cached upstream tracking refs, so its result can be stale until a Sync fetch occurs. Sync fetches the configured remote and fast-forwards only eligible repositories.
 

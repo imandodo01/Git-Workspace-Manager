@@ -12,7 +12,7 @@ The delivery plan uses four product milestones. M1 and M2 are complete and merge
 |---|---|---|---|---|
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
 | M2 — Reporting & Observability | Complete; merged to `main` via PR #8 (`227e9d5`) | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | M2 verification evidence and limitations are documented |
-| M3 — Workflow & Usability | Planned | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
+| M3 — Workflow & Usability | Implementation and local verification complete; PR #9 open for review | Common repository workflows require less manual effort | Selective repository operations, safe initialization, explicit VS Code opening, help and CLI usability | Automated and manual workflow acceptance checks pass without weakening M1 safety boundaries; PR review and approval complete |
 | M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
 
 ## M2 implementation snapshot
@@ -31,6 +31,17 @@ Latest user-reported verification on Windows PowerShell 5.1 / Pester 3.4.0:
 - `git diff --check`: no whitespace errors; Git displayed LF-to-CRLF conversion warnings for `M2-CLOSEOUT.md`, `M2-PLAN.md`, and `ROADMAP.md`.
 
 Scan and Sync HTML were manually inspected offline; no external dependencies were observed. The empty-result renderer has automated test coverage but was not separately inspected in a browser. PowerShell 7 and CI results are not claimed. See [M2 Closeout](M2-CLOSEOUT.md) for evidence.
+
+## M3 verification snapshot
+
+Implementation and local verification are complete on `feature/m3-workflow-usability`; the verified implementation SHA is `96a8c01555c100617cc24d6ff3a1f4ba42766c0b`.
+
+- Windows PowerShell 5.1.26100.9818 with Pester 3.4.0: 93 passed, 0 failed, 0 skipped.
+- Manual Help, temporary-project initialization, no-overwrite protection, real VS Code opening, and selective Scan with JSON/HTML selection metadata all passed.
+- Selective Sync and safety boundaries are covered by automated integration tests; no Sync was run against the live workspace.
+- PowerShell 7 compatibility, CI, and release readiness are not claimed.
+
+See [M3 Execution Pack](M3-EXECUTION-PACK.md) for the detailed evidence and limitations. PR #9 is open for review; M3 has not yet been merged into `main`.
 
 ## Delivery approach
 

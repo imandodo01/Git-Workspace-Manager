@@ -126,7 +126,14 @@ function New-GwmHtmlReport {
         Add-GwmHtmlDetail -Builder $builder -Label 'Generated at' -Value $Report.GeneratedAt
         Add-GwmHtmlDetail -Builder $builder -Label 'Duration (ms)' -Value $Report.DurationMs
         Add-GwmHtmlDetail -Builder $builder -Label 'Workspace root' -Value $Report.WorkspaceRoot
-        Add-GwmHtmlDetail -Builder $builder -Label 'Repositories' -Value $Report.RepositoryCount
+        Add-GwmHtmlDetail -Builder $builder -Label 'Repositories selected' -Value $Report.RepositoryCount
+        $discoveredCount = Get-GwmHtmlPropertyValue -InputObject $Report -Name 'DiscoveredRepositoryCount'
+        if ($null -eq $discoveredCount) { $discoveredCount = $Report.RepositoryCount }
+        Add-GwmHtmlDetail -Builder $builder -Label 'Repositories discovered' -Value $discoveredCount
+        $selectedNames = Get-GwmHtmlPropertyValue -InputObject $Report -Name 'SelectedRepositoryNames'
+        if ($null -ne $selectedNames -and @($selectedNames | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }).Count -gt 0) {
+            Add-GwmHtmlDetail -Builder $builder -Label 'Selected repositories' -Value $selectedNames
+        }
         [void]$builder.AppendLine('</dl>')
 
         [void]$builder.AppendLine('<section class="summary" aria-label="Run summary">')

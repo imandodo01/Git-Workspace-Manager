@@ -97,11 +97,24 @@ function Set-GwmEntryPointSettings {
 }
 
 function Invoke-GwmEntryPoint {
-    param([string]$ProjectRoot, [string]$Mode)
+    param([string]$ProjectRoot, [string]$Mode, [string[]]$Repository)
     $entryPoint = Join-Path $PSScriptRoot '..\scripts\GWM.ps1'
-    $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint -ProjectRoot $ProjectRoot -Mode $Mode 2>&1)
+    $arguments = @('-ProjectRoot', $ProjectRoot, '-Mode', $Mode)
+    if (@($Repository).Count -gt 0) {
+        $arguments += '-Repository'
+        $arguments += $Repository
+    }
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entryPoint @arguments 2>&1)
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
     [pscustomobject]@{
-        ExitCode = $LASTEXITCODE
+        ExitCode = $exitCode
         Output   = (($output | ForEach-Object { [string]$_ }) -join [Environment]::NewLine)
     }
 }
@@ -456,6 +469,88 @@ Describe 'GWM repository state integration' {
         $report.Summary.Failed | Should Be 1
         $report.Results[0].SyncStatus | Should Be 'FAILED'
         ($report.OutputWarnings -join ' ') | Should Match 'Latest HTML report'
+    }
+
+    It 'rejects an invalid selection before invoking any Git command' {
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Local
+        $tracePath = Join-Path $script:GwmFixture.Root 'git-trace.json'
+        $oldTrace = $env:GIT_TRACE2_EVENT
+        try {
+            $env:GIT_TRACE2_EVENT = $tracePath
+            $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Sync' -Repository @('not-a-repository')
+            $run.ExitCode | Should Be 2
+            $run.Output | Should Match 'not found'
+            (Test-Path -LiteralPath $tracePath) | Should Be $false
+            (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Root 'reports')) | Should Be $false
+        }
+        finally {
+            if ($null -eq $oldTrace) { Remove-Item Env:GIT_TRACE2_EVENT -ErrorAction SilentlyContinue } else { $env:GIT_TRACE2_EVENT = $oldTrace }
+        }
+    }
+
+    It 'scans only selected repositories and reports discovered versus selected counts' {
+        $secondPath = Join-Path $script:GwmFixture.Root 'second'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Root -Arguments @('clone', $script:GwmFixture.Remote, $secondPath) | Out-Null
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Root
+        $registry = @{ repositories = @(
+            @{ name = 'Tymetry'; path = 'local'; enabled = $true },
+            @{ name = 'Platforma'; path = 'second'; enabled = $true }
+        ) } | ConvertTo-Json -Depth 5
+        [System.IO.File]::WriteAllText((Join-Path $script:GwmFixture.Root 'config/repositories.json'), $registry)
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan' -Repository @('Tymetry')
+
+        $run.ExitCode | Should Be 0
+        $report = Get-Content -LiteralPath (Join-Path $script:GwmFixture.Root 'reports/latest-scan.json') -Raw | ConvertFrom-Json
+        $report.RepositoryCount | Should Be 1
+        $report.DiscoveredRepositoryCount | Should Be 2
+        $report.SelectedRepositoryCount | Should Be 1
+        @($report.Results).Count | Should Be 1
+        $report.Results[0].Name | Should Be 'Tymetry'
+    }
+
+    It 'accepts comma-separated repository names through the CLI' {
+        $secondPath = Join-Path $script:GwmFixture.Root 'second'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Root -Arguments @('clone', $script:GwmFixture.Remote, $secondPath) | Out-Null
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Root
+        $registry = @{ repositories = @(
+            @{ name = 'Tymetry'; path = 'local'; enabled = $true },
+            @{ name = 'Platforma'; path = 'second'; enabled = $true }
+        ) } | ConvertTo-Json -Depth 5
+        [System.IO.File]::WriteAllText((Join-Path $script:GwmFixture.Root 'config/repositories.json'), $registry)
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Scan' -Repository @('Tymetry,Platforma')
+
+        $run.ExitCode | Should Be 0
+        $report = Get-Content -LiteralPath (Join-Path $script:GwmFixture.Root 'reports/latest-scan.json') -Raw | ConvertFrom-Json
+        $report.SelectedRepositoryCount | Should Be 2
+        (@($report.Results | ForEach-Object { $_.Name }) -join ',') | Should Be 'Tymetry,Platforma'
+    }
+
+    It 'syncs only the selected repository and leaves other discovered repositories unchanged' {
+        $secondPath = Join-Path $script:GwmFixture.Root 'second'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Root -Arguments @('clone', $script:GwmFixture.Remote, $secondPath) | Out-Null
+        Set-GwmEntryPointSettings -ProjectRoot $script:GwmFixture.Root -WorkspaceRoot $script:GwmFixture.Root
+        $registry = @{ repositories = @(
+            @{ name = 'Tymetry'; path = 'local'; enabled = $true },
+            @{ name = 'Platforma'; path = 'second'; enabled = $true }
+        ) } | ConvertTo-Json -Depth 5
+        [System.IO.File]::WriteAllText((Join-Path $script:GwmFixture.Root 'config/repositories.json'), $registry)
+        Add-GwmTestCommit -RepositoryPath $script:GwmFixture.Seed -FileName 'selected-sync.txt' -Value 'selected update' -Message 'selected update'
+        Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Seed -Arguments @('push', 'origin', $script:GwmFixture.Branch) | Out-Null
+        $expectedHead = Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Seed -Arguments @('rev-parse', 'HEAD')
+        $secondBefore = Invoke-GwmTestGit -RepositoryPath $secondPath -Arguments @('rev-parse', 'HEAD')
+
+        $run = Invoke-GwmEntryPoint -ProjectRoot $script:GwmFixture.Root -Mode 'Sync' -Repository @('Tymetry')
+
+        $run.ExitCode | Should Be 0
+        (Invoke-GwmTestGit -RepositoryPath $script:GwmFixture.Local -Arguments @('rev-parse', 'HEAD')) | Should Be $expectedHead
+        (Invoke-GwmTestGit -RepositoryPath $secondPath -Arguments @('rev-parse', 'HEAD')) | Should Be $secondBefore
+        (Test-Path -LiteralPath (Join-Path $secondPath 'selected-sync.txt')) | Should Be $false
+        $report = Get-Content -LiteralPath (Join-Path $script:GwmFixture.Root 'reports/latest-sync.json') -Raw | ConvertFrom-Json
+        $report.DiscoveredRepositoryCount | Should Be 2
+        $report.SelectedRepositoryCount | Should Be 1
+        $report.Results[0].Name | Should Be 'Tymetry'
     }
 
 }

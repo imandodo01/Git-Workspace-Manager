@@ -2,7 +2,12 @@ Set-StrictMode -Version 2.0
 
 function Read-GwmJsonFile {
     param([string]$Path, [string]$Description)
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "$Description was not found: $Path" }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        if ($Description -eq 'Settings file') {
+            throw "Settings file was not found: $Path. Run .\Start-GWM.cmd -Initialize, then edit workspace.root."
+        }
+        throw "$Description was not found: $Path"
+    }
     try {
         return ConvertFrom-Json -InputObject (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop) -ErrorAction Stop
     }
@@ -49,7 +54,7 @@ function Get-GwmConfiguration {
     if (-not [System.IO.Path]::IsPathRooted($workspaceRoot)) { $workspaceRoot = Join-Path $root $workspaceRoot }
     $workspaceRoot = [System.IO.Path]::GetFullPath($workspaceRoot)
     if (-not (Test-Path -LiteralPath $workspaceRoot -PathType Container)) {
-        throw "Workspace root does not exist or is not a directory: $workspaceRoot"
+        throw "Workspace root does not exist or is not a directory: $workspaceRoot. Update workspace.root in config/settings.json to an existing directory."
     }
 
     $excluded = @('.git', 'node_modules', 'vendor', '.venv')
@@ -152,17 +157,28 @@ function Find-GwmRepositories {
     if (Test-Path -LiteralPath $registryPath -PathType Leaf) {
         $registry = Read-GwmJsonFile -Path $registryPath -Description 'Repository registry'
         foreach ($entry in @($registry.repositories)) {
-            if ($entry.enabled -eq $false) { continue }
-            if ([string]::IsNullOrWhiteSpace([string]$entry.path)) { throw 'Every enabled repository registry entry must define path.' }
-            $candidate = [string]$entry.path
+            $enabledProperty = $entry.PSObject.Properties['enabled']
+            if ($null -ne $enabledProperty -and $enabledProperty.Value -eq $false) { continue }
+
+            $pathProperty = $entry.PSObject.Properties['path']
+            if ($null -eq $pathProperty -or [string]::IsNullOrWhiteSpace([string]$pathProperty.Value)) {
+                throw 'Every enabled repository registry entry must define path.'
+            }
+            $candidate = [string]$pathProperty.Value
             if (-not [System.IO.Path]::IsPathRooted($candidate)) { $candidate = Join-Path $workspace $candidate }
             $candidate = [System.IO.Path]::GetFullPath($candidate)
             if (-not (Test-GwmPathWithinRoot -Path $candidate -Root $workspace)) { throw "Repository path is outside the configured workspace: $candidate" }
             if (-not (Test-Path -LiteralPath $candidate -PathType Container)) { throw "Registered repository directory does not exist: $candidate" }
+
+            $nameProperty = $entry.PSObject.Properties['name']
+            $remoteProperty = $entry.PSObject.Properties['remote']
+            $repositoryName = if ($null -ne $nameProperty -and -not [string]::IsNullOrWhiteSpace([string]$nameProperty.Value)) { [string]$nameProperty.Value } else { Split-Path $candidate -Leaf }
+            $repositoryRemote = if ($null -ne $remoteProperty -and -not [string]::IsNullOrWhiteSpace([string]$remoteProperty.Value)) { [string]$remoteProperty.Value } else { $Configuration.DefaultRemote }
+
             $found += [pscustomobject]@{
-                Name   = if ($entry.name) { [string]$entry.name } else { Split-Path $candidate -Leaf }
+                Name   = $repositoryName
                 Path   = $candidate
-                Remote = if ($entry.remote) { [string]$entry.remote } else { $Configuration.DefaultRemote }
+                Remote = $repositoryRemote
             }
         }
         return @($found | Sort-Object -Property Path -Unique)
@@ -183,6 +199,42 @@ function Find-GwmRepositories {
         }
     }
     @($found | Sort-Object -Property Path -Unique)
+}
+
+function Resolve-GwmRepositorySelection {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]]$Repositories,
+        [AllowEmptyCollection()][string[]]$Names = @()
+    )
+
+    if (@($Names).Count -eq 0) { return @($Repositories) }
+
+    $seen = @{}
+    $selected = @()
+    foreach ($name in $Names) {
+        if ([string]::IsNullOrWhiteSpace($name)) {
+            throw 'Repository selection contains an empty name.'
+        }
+        $normalizedName = $name.Trim()
+        if ($seen.ContainsKey($normalizedName)) {
+            throw "Repository selection contains a duplicate name: $name"
+        }
+        $seen[$normalizedName] = $true
+
+        $matches = @($Repositories | Where-Object {
+            [string]::Equals([string]$_.Name, $normalizedName, [System.StringComparison]::OrdinalIgnoreCase)
+        })
+        if ($matches.Count -eq 0) {
+            throw "Repository was not found: $name"
+        }
+        if ($matches.Count -gt 1) {
+            throw "Repository name is ambiguous: $name. Give each repository a unique name in config/repositories.json."
+        }
+        $selected += $matches[0]
+    }
+
+    return @($selected)
 }
 
 function Invoke-GwmGit {
@@ -507,6 +559,8 @@ function New-GwmRunReport {
         [Parameter(Mandatory = $true)][ValidateSet('Scan', 'Sync')][string]$Mode,
         [Parameter(Mandatory = $true)][string]$WorkspaceRoot,
         [AllowEmptyCollection()][object[]]$Results = @(),
+        [int]$DiscoveredRepositoryCount = -1,
+        [AllowEmptyCollection()][string[]]$SelectedRepositoryNames = @(),
         [Parameter(Mandatory = $true)][DateTimeOffset]$StartedAt,
         [Parameter(Mandatory = $true)][DateTimeOffset]$FinishedAt
     )
@@ -536,6 +590,11 @@ function New-GwmRunReport {
         }
     }
 
+    if ($DiscoveredRepositoryCount -lt 0) { $DiscoveredRepositoryCount = @($Results).Count }
+    if (@($SelectedRepositoryNames).Count -eq 0 -and @($Results).Count -gt 0) {
+        $SelectedRepositoryNames = @($Results | ForEach-Object { [string]$_.Name })
+    }
+
     $durationMs = [int][math]::Max(0, [math]::Round(($FinishedAt - $StartedAt).TotalMilliseconds))
 
     [pscustomobject]@{
@@ -546,6 +605,9 @@ function New-GwmRunReport {
         DurationMs      = $durationMs
         WorkspaceRoot   = $WorkspaceRoot
         RepositoryCount = @($Results).Count
+        DiscoveredRepositoryCount = $DiscoveredRepositoryCount
+        SelectedRepositoryCount = @($Results).Count
+        SelectedRepositoryNames = @($SelectedRepositoryNames)
         Summary         = [pscustomobject]@{
             Updated        = $counts.Updated
             UpToDate       = $counts.UpToDate
@@ -557,4 +619,4 @@ function New-GwmRunReport {
     }
 }
 
-Export-ModuleMember -Function Get-GwmConfiguration, Find-GwmRepositories, Invoke-GwmGit, Get-GwmRepositoryState, Get-GwmStateClassification, ConvertTo-GwmRedactedRemoteUrl, Get-GwmSyncEligibility, Test-GwmRepositoryStateUnchanged, Invoke-GwmFetch, Invoke-GwmFetchForRepositories, Invoke-GwmFastForward, Invoke-GwmSyncForRepositories, New-GwmRunReport
+Export-ModuleMember -Function Get-GwmConfiguration, Find-GwmRepositories, Resolve-GwmRepositorySelection, Invoke-GwmGit, Get-GwmRepositoryState, Get-GwmStateClassification, ConvertTo-GwmRedactedRemoteUrl, Get-GwmSyncEligibility, Test-GwmRepositoryStateUnchanged, Invoke-GwmFetch, Invoke-GwmFetchForRepositories, Invoke-GwmFastForward, Invoke-GwmSyncForRepositories, New-GwmRunReport

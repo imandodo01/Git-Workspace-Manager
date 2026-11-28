@@ -1,10 +1,40 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Scan', 'Sync')][string]$Mode = 'Scan',
+    [Alias('Repository')][string[]]$RepositorySelection,
+    [string]$OpenRepository,
+    [switch]$Initialize,
+    [switch]$Help,
     [string]$ProjectRoot
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Show-GwmHelp {
+    Write-Host 'Git Workspace Manager (GWM)'
+    Write-Host ''
+    Write-Host 'Usage:'
+    Write-Host '  .\Start-GWM.cmd [-Mode Scan|Sync] [-Repository <name[,name...]>]'
+    Write-Host '  .\Start-GWM.cmd -Initialize'
+    Write-Host '  .\Start-GWM.cmd -OpenRepository <name>'
+    Write-Host '  .\Start-GWM.cmd -Help'
+    Write-Host ''
+    Write-Host 'Options:'
+    Write-Host '  -Mode             Scan (default, offline/read-only) or Sync (explicit fast-forward-only).'
+    Write-Host '  -Repository       Select one or more exact repository names; case-insensitive.'
+    Write-Host '  -Initialize       Copy the example settings to config/settings.json without overwriting.'
+    Write-Host '  -OpenRepository   Open one explicitly selected repository in VS Code.'
+    Write-Host '  -ProjectRoot      Override the GWM project directory.'
+    Write-Host '  -Help             Show this help without requiring configuration.'
+    Write-Host ''
+    Write-Host 'Examples:'
+    Write-Host '  .\Start-GWM.cmd'
+    Write-Host '  .\Start-GWM.cmd -Mode Sync'
+    Write-Host '  .\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma'
+    Write-Host '  .\Start-GWM.cmd -OpenRepository Tymetry'
+    Write-Host ''
+    Write-Host 'Safety: Scan never fetches. Sync is fast-forward-only and never resets, cleans, stashes, rebases, commits, or pushes.'
+}
 
 function Add-GwmOutputWarning {
     param(
@@ -52,9 +82,50 @@ if ([string]::IsNullOrWhiteSpace($scriptPath)) {
 $scriptDirectory = Split-Path -Parent $scriptPath
 if ([string]::IsNullOrWhiteSpace($ProjectRoot)) { $ProjectRoot = Split-Path -Parent $scriptDirectory }
 
+if ($Help) {
+    Show-GwmHelp
+    exit 0
+}
+
 $exitCode = 0
 try {
     $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectRoot)
+
+    if ($Initialize) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('RepositorySelection') -or $PSBoundParameters.ContainsKey('OpenRepository')) {
+            throw '-Initialize cannot be combined with -Mode, -Repository, or -OpenRepository.'
+        }
+        $configDirectory = Join-Path $ProjectRoot 'config'
+        $templatePath = Join-Path $configDirectory 'settings.example.json'
+        $settingsPath = Join-Path $configDirectory 'settings.json'
+        if (-not [System.IO.File]::Exists($templatePath)) {
+            throw "Settings template was not found: $templatePath"
+        }
+        [void][System.IO.Directory]::CreateDirectory($configDirectory)
+        try {
+            [System.IO.File]::Copy($templatePath, $settingsPath, $false)
+        }
+        catch [System.IO.IOException] {
+            if ([System.IO.File]::Exists($settingsPath)) {
+                throw 'config/settings.json already exists. Initialization will not overwrite it.'
+            }
+            throw
+        }
+        Write-Host 'Created config/settings.json from the example template.'
+        Write-Host 'Edit workspace.root to point to an existing workspace directory before running Scan or Sync.'
+        exit 0
+    }
+
+    $hasOpenRepository = $PSBoundParameters.ContainsKey('OpenRepository')
+    if ($hasOpenRepository) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('RepositorySelection')) {
+            throw '-OpenRepository cannot be combined with -Mode or -Repository.'
+        }
+        if ([string]::IsNullOrWhiteSpace($OpenRepository)) {
+            throw '-OpenRepository requires a repository name.'
+        }
+    }
+
     $moduleDirectory = Join-Path $scriptDirectory '..\src'
 
     Import-Module -Name (Join-Path $moduleDirectory 'GWM.Core.psm1') -Force -ErrorAction Stop
@@ -66,18 +137,47 @@ try {
     $configuration = Get-GwmConfiguration -ProjectRoot $ProjectRoot
     $repositories = @(Find-GwmRepositories -Configuration $configuration)
 
+    if ($hasOpenRepository) {
+        $openTargets = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names @($OpenRepository))
+        $target = $openTargets[0]
+        $codeCommand = Get-Command -Name 'code' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -eq $codeCommand) {
+            throw 'VS Code CLI (code) was not found on PATH. Install VS Code or add its command-line launcher, then retry.'
+        }
+        & $codeCommand.Path --new-window $target.Path
+        $codeExitCode = $LASTEXITCODE
+        if ($codeExitCode -ne 0) {
+            throw "VS Code CLI failed to open repository '$($target.Name)' (exit code $codeExitCode)."
+        }
+        Write-Host ("Opened repository in VS Code: {0}" -f $target.Name)
+        exit 0
+    }
+
+    # The CMD launcher forwards CLI values as strings; normalize comma-separated
+    # names here so one or many explicit targets behave consistently.
+    $repositoryNames = @()
+    if ($PSBoundParameters.ContainsKey('RepositorySelection')) {
+        foreach ($value in $RepositorySelection) {
+            $repositoryNames += @(([string]$value) -split ',')
+        }
+    }
+
+    # Validate the complete selection before invoking Git for any repository.
+    $selectedRepositories = @(Resolve-GwmRepositorySelection -Repositories $repositories -Names $repositoryNames)
+
     Write-Host ''
     Write-Host 'Git Workspace Manager' -ForegroundColor Cyan
     Write-Host ("Mode: {0}" -f $Mode)
     Write-Host ("Workspace: {0}" -f $configuration.WorkspaceRoot)
     Write-Host ("Repositories discovered: {0}" -f $repositories.Count)
+    Write-Host ("Repositories selected: {0}" -f $selectedRepositories.Count)
     Write-Host ''
 
     $results = @()
     if ($Mode -eq 'Scan') {
-        foreach ($repository in $repositories) {
+        foreach ($selectedRepository in $selectedRepositories) {
             try {
-                $result = Get-GwmRepositoryState -Repository $repository
+                $result = Get-GwmRepositoryState -Repository $selectedRepository
                 if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
                 $results += $result
                 Write-Host ("[{0}] {1} ({2})" -f $result.Classification, $result.Name, $result.Branch)
@@ -86,18 +186,18 @@ try {
             catch {
                 $safeError = ConvertTo-GwmSafeLogText -Value $_.Exception.Message
                 $results += [pscustomobject]@{
-                    Name              = $repository.Name
-                    Path              = $repository.Path
+                    Name              = $selectedRepository.Name
+                    Path              = $selectedRepository.Path
                     Classification    = 'FAILED'
                     Reason            = $safeError
                     RecommendedAction = 'Inspect this repository manually and run Scan again.'
                 }
-                Write-Warning ("Failed to inspect {0}: {1}" -f $repository.Name, $safeError)
+                Write-Warning ("Failed to inspect {0}: {1}" -f $selectedRepository.Name, $safeError)
             }
         }
     }
     else {
-        $results = @(Invoke-GwmSyncForRepositories -Repositories $repositories)
+        $results = @(Invoke-GwmSyncForRepositories -Repositories $selectedRepositories)
         foreach ($result in $results) {
             if ($result.Reason) { $result.Reason = ConvertTo-GwmSafeLogText -Value ([string]$result.Reason) }
             Write-Host ("[{0}] {1}" -f $result.SyncStatus, $result.Name)
@@ -109,7 +209,7 @@ try {
     }
 
     $runFinishedAt = [DateTimeOffset]::Now
-    $report = New-GwmRunReport -Mode $Mode -WorkspaceRoot $configuration.WorkspaceRoot -Results $results -StartedAt $runStartedAt -FinishedAt $runFinishedAt
+    $report = New-GwmRunReport -Mode $Mode -WorkspaceRoot $configuration.WorkspaceRoot -Results $results -DiscoveredRepositoryCount $repositories.Count -SelectedRepositoryNames @($selectedRepositories | ForEach-Object { [string]$_.Name }) -StartedAt $runStartedAt -FinishedAt $runFinishedAt
 
     $failedCount = [int]$report.Summary.Failed
     $attentionCount = [int]$report.Summary.NeedsAttention
@@ -291,7 +391,7 @@ catch {
     if (Get-Command ConvertTo-GwmSafeLogText -ErrorAction SilentlyContinue) {
         $safeError = ConvertTo-GwmSafeLogText -Value $safeError
     }
-    [Console]::Error.WriteLine(("GWM {0} failed: {1}" -f $Mode, $safeError))
+    [Console]::Error.WriteLine(("GWM failed: {0}" -f $safeError))
     $exitCode = 2
 }
 

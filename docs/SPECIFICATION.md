@@ -80,15 +80,19 @@ For each repository, capture as available:
 
 ### FR-06 Editor integration
 - Detect VS Code CLI availability.
-- Provide a safe way to open an affected repository.
-- Do not automatically open many windows without explicit user choice or configuration.
+- Provide explicit `-OpenRepository <name>` for one validated repository.
+- Keep editor opening separate from Scan and Sync.
+- Do not automatically open many windows.
 
 ### FR-07 Execution modes
-Initial implemented modes:
+Initial implemented operations:
 - **Scan (default):** inspect local state against cached upstream refs; no fetch and no working-tree mutation.
 - **Sync (explicit):** fetch the configured remote and fast-forward eligible repositories only.
+- **Initialize:** create local settings from the example template without overwriting an existing file.
+- **OpenRepository:** explicitly open one selected repository in VS Code.
+- **Help:** display usage without loading configuration.
 
-Report-only and selective modes remain future work. Command-line syntax: -Mode Scan or -Mode Sync.
+Selective repository execution is supported with `-Repository <name[,name...]>` for both Scan and Sync. Names are exact-match and case-insensitive. Unknown, duplicate, or ambiguous selections are rejected before any repository Git operation. Omitting `-Repository` preserves all-repository behavior. Command-line syntax: `-Mode Scan` or `-Mode Sync`.
 
 ## 7. Non-functional requirements
 

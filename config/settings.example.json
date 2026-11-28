@@ -11,8 +11,7 @@
   },
   "git": {
     "defaultRemote": "origin",
-    "syncStrategy": "ff-only",
-    "fetchPrune": false
+    "syncStrategy": "ff-only"
   },
   "reporting": {
     "formats": [
@@ -27,9 +26,5 @@
     "enabled": true,
     "path": "logs",
     "retentionCount": 30
-  },
-  "integration": {
-    "vscodeEnabled": true,
-    "autoOpenAttentionRepositories": false
   }
 }

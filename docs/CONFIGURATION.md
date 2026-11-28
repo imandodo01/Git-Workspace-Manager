@@ -6,15 +6,15 @@ The repository contains templates only:
 - `config/settings.example.json`
 - `config/repositories.example.json`
 
-The user creates local copies:
-- `config/settings.json`
-- `config/repositories.json`
+Create the settings file with `.\Start-GWM.cmd -Initialize`, or copy the example manually. Initialization never overwrites an existing `config/settings.json`. Then edit `workspace.root` to an existing workspace directory.
+
+The optional local repository registry is `config/repositories.json`.
 
 Local files are ignored by Git and must never be committed. GWM should explain how to create them when missing.
 
 ## 2. Settings
 
-The settings loader validates workspace, Git, reporting, and logging settings. Unknown sections such as the reserved `integration` section are not currently acted on by the CLI.
+The settings loader validates workspace, Git, reporting, and logging settings. Unknown settings are not used by the CLI. VS Code opening is an explicit `-OpenRepository` action and does not require an integration toggle.
 
 ### Workspace
 
@@ -74,3 +74,12 @@ The first implementation may support either explicit registry mode or discovery 
 ## 6. Example configuration
 
 See `config/settings.example.json`. Its values are illustrative and must not contain personal machine paths.
+
+
+## 7. Setup and editor actions
+
+- Run `.\Start-GWM.cmd -Initialize` to create `config/settings.json` from the tracked template.
+- Initialization fails safely when the destination already exists; it never overwrites user configuration.
+- After initialization, set `workspace.root` to an existing directory before Scan or Sync.
+- Use `.\Start-GWM.cmd -OpenRepository <name>` to open exactly one discovered repository in VS Code. This action does not run Scan or Sync.
+- Use `.\Start-GWM.cmd -Help` to view usage without requiring valid configuration.
