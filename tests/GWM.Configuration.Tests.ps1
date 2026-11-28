@@ -158,6 +158,11 @@ Describe 'GWM reporting and logging configuration' {
             [System.IO.File]::WriteAllText((Join-Path $fixture.ProjectRoot 'config/repositories.json'), $registry, (New-Object System.Text.UTF8Encoding($false)))
             $configuration = Get-GwmConfiguration -ProjectRoot $fixture.ProjectRoot
             { Find-GwmRepositories -Configuration $configuration } | Should Throw
+
+            [System.IO.Directory]::CreateDirectory((Join-Path $outside '.git')) | Out-Null
+            Remove-Item -LiteralPath (Join-Path $fixture.ProjectRoot 'config/repositories.json') -Force
+            $discovered = @(Find-GwmRepositories -Configuration $configuration)
+            $discovered.Count | Should Be 0
         }
         finally {
             if (Test-Path -LiteralPath $junction) { & cmd.exe /c rmdir "`"$junction`"" | Out-Null }
