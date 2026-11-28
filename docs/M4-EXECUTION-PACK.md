@@ -171,7 +171,7 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 
 ## 6. Initial audit notes
 
-- The recursive Git tree at branch HEAD `0c495b78cdc3c5612a5ba3ac8c68102406ab52a2` contains no `.github` directory or workflow files. No repository-defined GitHub Actions workflow is present; no CI trigger or CI cost is active from this repository.
+- The reviewed recursive Git tree contains no `.github` directory or workflow files. No repository-defined GitHub Actions workflow is present; no CI trigger or CI cost is active from this repository.
 - Integration test helpers now select the PowerShell executable matching the current Pester host. PowerShell 7 execution remains unverified because it is unavailable in the user's environment.
 - Existing automated tests cover many Git safety, report, retention, selection, and output-failure cases. M4 should extend coverage only where the audit identifies a gap.
 - README status now records M1–M4 progress, including the M3 merge and current M4 verification position.
