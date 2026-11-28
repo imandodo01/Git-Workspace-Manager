@@ -31,7 +31,7 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - `git diff --check main...HEAD`: clean.
 - Final portable package rebuilt and smoke-tested from an extracted copy: Help, Initialize, and Scan succeeded; HTML, JSON, and log artifacts were generated.
 - Scale baseline: 10/50/100 disposable local repositories, one run each; 0 failed repositories. Exit code 1 was expected because the fixtures had no upstreams. Timings are preliminary, not formal performance limits; see [M4 Execution Pack](docs/M4-EXECUTION-PACK.md).
-- PowerShell 7 and CI remain unverified. No release tag or published release was created.
+- PowerShell 7 remains unverified. CI was subsequently added as a post-M4 follow-up in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11); its first hosted run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) passed **100/100 tests**. The workflow is not yet merged to `main`. No release tag or published release was created.
 
 ## M1 — Foundation (merged)
 
