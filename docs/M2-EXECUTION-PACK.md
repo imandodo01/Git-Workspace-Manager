@@ -440,3 +440,17 @@ This section is the durable recovery point if the current ChatGPT conversation b
 - Static source integration completed against the current module interfaces.
 - No PowerShell parser, Pester suite, disposable Git integration test, browser/offline HTML check, or Windows PowerShell 5.1 execution has been run for this checkpoint.
 - M2-E3 owns automated coverage for exit-code precedence and output-failure isolation. M2-E4 retains combined regression, security review, offline browser verification, and final acceptance.
+
+
+## M2-E3 implementation checkpoint — 2026-11-28
+
+**Status: Integration coverage added; Windows execution pending.**
+
+Added disposable-repository CLI integration cases for:
+- Default latest JSON/HTML, immutable history JSON/HTML, and per-run log artifact generation from one report envelope.
+- Configured JSON-only output, custom report directory, disabled history, and disabled logging with no unwanted filesystem side effects.
+- Optional HTML write failure returning exit code 1 while preserving the successful repository result in latest JSON.
+- Required latest JSON write failure returning exit code 2 while preserving the output-directory sentinel and retaining the repository outcome in terminal/log output.
+- Repository failure taking precedence over an optional HTML output warning (exit code 2).
+
+The integration fixture remains isolated to a temporary workspace and disposable local Git repositories. The test source has not yet been executed; run the full Pester suite on Windows PowerShell 5.1 / Pester 3.4.0 before treating E3 as verified.

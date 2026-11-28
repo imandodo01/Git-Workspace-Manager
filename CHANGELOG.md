@@ -25,7 +25,7 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - The CLI integration has been implemented but has not yet been executed in the Windows PowerShell environment. E3 integration tests and manual offline HTML/history/logging verification remain pending.
 
 ### Planned
-- M2-E3: add disposable-repository CLI integration coverage for exit-code precedence and report/history/log write-failure isolation.
+- Added disposable-repository CLI integration coverage for default/configured output artifacts, disabled outputs, optional/required output failures, and exit-code precedence. These tests are awaiting local execution.
 - M2-E4: complete security/regression review, manual offline HTML checks, compatibility verification, and final acceptance.
 - M3 workflow and usability: selective repository operations, clearer setup/configuration validation, and optional VS Code actions.
 - M4 release hardening: PowerShell compatibility, performance, CI, security review, and v1.0 release preparation.
