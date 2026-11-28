@@ -33,6 +33,13 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - Scale baseline: 10/50/100 disposable local repositories, one run each; 0 failed repositories. Exit code 1 was expected because the fixtures had no upstreams. Timings are preliminary, not formal performance limits; see [M4 Execution Pack](docs/M4-EXECUTION-PACK.md).
 - PowerShell 7 remains unverified. CI was subsequently added as a post-M4 follow-up in [PR #11](https://github.com/imandodo01/Git-Workspace-Manager/pull/11); its first hosted run [#46160218506](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46160218506) passed **100/100 tests**. The workflow was merged to `main` through PR #11 as squash commit `d522a31744fd9f16eafc8576db272d15b956b632`. A second hosted run after documentation updates also passed 100/100 tests. No release tag or published release was created.
 
+### Verification — CI runtime maintenance (2026-11-28)
+
+- [PR #12 — Update checkout action to Node.js 24](https://github.com/imandodo01/Git-Workspace-Manager/pull/12) upgraded `actions/checkout` from `v4` to `v7`.
+- Merged to `main` as `00a389cf1af089a5e9c2b1c783d865970dffdfdf`.
+- Hosted run [#46161521916](https://github.com/imandodo01/Git-Workspace-Manager/actions/runs/46161521916): **100 passed, 0 failed, 0 skipped** on Windows PowerShell 5.1 / Pester 3.4.0.
+- The action now uses Node.js 24; the PowerShell runtime baseline and PR-only trigger remain unchanged.
+
 ## M1 — Foundation (merged)
 
 - Added explicit -Mode Sync command path while keeping Scan as the default local-only, read-only mode.
