@@ -271,3 +271,51 @@ Run the scale harness separately on at least one runtime:
 ```
 
 Capture the exact commit SHA tested and the output from each runtime. If any test fails, retain the full failure output; do not merge or claim M4 verification until the affected issues are fixed and rerun.
+
+
+## 12. User-run verification results — 2026-11-28
+
+**Exact tested branch HEAD:** `9ea126c8349ff38ebd3770b95b742fbc70fd50b2`  
+**Environment:** Windows PowerShell 5.1.26100.9818 (Desktop), Pester 3.4.0, Git 2.45.1.windows.1.
+
+### Full regression suite
+
+Command: `Invoke-Pester .\\tests`
+
+| Result | Count |
+|---|---:|
+| Passed | 96 |
+| Failed | 0 |
+| Skipped | 0 |
+| Pending | 0 |
+| Inconclusive | 0 |
+| Duration | 88.65 seconds |
+
+The user also ran `git diff --check main...HEAD`; it completed without reported errors.
+
+This is a successful full-suite verification for the exact SHA above. It supersedes the historical M3 93-test result for this M4 checkpoint, but does not verify later commits or PowerShell 7.
+
+### Scale benchmark
+
+Command: ` .\\tests\\Measure-GWM.Scale.ps1` (without the leading display space).
+
+| Repositories | Wall clock | Report duration | Exit code | Needs attention | Failed |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 3,048 ms | 2,517 ms | 1 | 10 | 0 |
+| 50 | 12,417 ms | 11,771 ms | 1 | 50 | 0 |
+| 100 | 22,901 ms | 22,253 ms | 1 | 100 | 0 |
+
+Benchmark fixture repositories are initialized locally without configured upstreams. GWM therefore correctly reports each repository as needing attention; exit code 1 is the attention/warning outcome, not a benchmark execution failure. All report counts matched the requested repository counts and all three runs recorded zero failed repositories.
+
+The measurements are a single run on one machine and are preliminary. They suggest approximately linear Scan growth from 10 to 100 repositories, but are not sufficient to establish a formal performance limit or justify optimization. Repeat measurements under comparable conditions before setting performance targets.
+
+### PowerShell 7 availability
+
+PowerShell 7 is not installed or available in the user's current environment. Its compatibility remains unverified and is not a blocker for continued Windows PowerShell 5.1 hardening. Do not claim PowerShell 7 support until it is tested on an actual PowerShell 7 runtime.
+
+### Next verification gate
+
+- Continue M4 hardening against the confirmed 5.1 baseline.
+- Rerun the full suite after any subsequent code changes; the current 96/96 result is tied to the SHA above.
+- Repeat the benchmark if meaningful performance-related code changes are introduced.
+- Keep PowerShell 7 marked unverified unless a separate environment becomes available.
