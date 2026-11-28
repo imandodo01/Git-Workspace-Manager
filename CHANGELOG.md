@@ -24,10 +24,9 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - Environment: Windows PowerShell 5.1 and Pester 3.4.0.
 - The user manually inspected generated Scan and Sync HTML reports offline; layout, Unicode, paths, and repository names were readable, and no external dependency was observed.
 - The empty-result HTML renderer has automated test coverage, but that output was not separately inspected in a browser.
-- `git diff --check` was clean in the latest user-reported check. No CI run or PowerShell 7 compatibility result is claimed.
+- The latest reported `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for documentation files. No CI run or PowerShell 7 compatibility result is claimed.
 
 ### Planned
-- M2 closeout: synchronize milestone documentation, review the complete local diff, and create the final coherent M2 commit.
 - M3 workflow and usability: selective repository operations, clearer setup/configuration validation, and optional VS Code actions.
 - M4 release hardening: PowerShell compatibility, performance, CI, security review, and v1.0 release preparation.
 

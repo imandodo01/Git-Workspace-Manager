@@ -481,3 +481,20 @@ The integration fixture remains isolated to a temporary workspace and disposable
 - No final closeout commit has been created for the five-file source/test diff and documentation updates.
 - No push, pull request, merge to `main`, or release is claimed.
 - Preserve the historical checkpoints above; this entry supersedes their earlier statements that E2/E3 execution and offline HTML verification were still pending.
+
+
+## Post-commit and pull-request handoff — 2026-11-28
+
+**Status: Closeout commit pushed; PR #8 open and awaiting integration into `main`.**
+
+- Commit: `a5781a8cd1601b73bc2106104d699125c6ddfe9d` — `feat(m2): finalize reporting and observability`.
+- The commit contains the five source/test follow-up changes and five M2 documentation files; the user reported a clean working tree after committing.
+- The feature branch was pushed to `origin/feature/m2-reporting-observability`.
+- PR #8: `feat(m2): complete reporting and observability`, targeting `main`; GitHub reports the PR mergeable.
+- PR comparison: 79 commits ahead of `main`, 0 behind; 24 changed files.
+- Local verification evidence remains 22 integration tests and 77 full-suite tests passing on Windows PowerShell 5.1 / Pester 3.4.0.
+- Scan and Sync HTML were manually inspected offline. Empty-result HTML has automated renderer coverage but was not separately inspected in a browser.
+- The repository branch has no `.github/workflows` directory; no workflow runs or commit status contexts were reported for the PR head. No CI result is claimed.
+- PowerShell 7 compatibility has not been tested.
+- The pre-commit `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for `docs/M2-CLOSEOUT.md`, `docs/M2-PLAN.md`, and `docs/ROADMAP.md`.
+- The earlier M2-E4 checkpoint above is retained as a historical record of the state before the closeout commit was created.

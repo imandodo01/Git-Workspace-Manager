@@ -2,9 +2,9 @@
 
 **Checkpoint date:** 2026-11-28  
 **Branch:** `feature/m2-reporting-observability`  
-**State:** Implementation, automated local verification, manual offline HTML inspection, and final code-diff review complete. Documentation synchronization and the final closeout commit are pending.
+**State:** M2 implementation, local verification, manual offline HTML inspection, documentation review, and final code-diff review are complete. Closeout commit `a5781a8` is pushed; PR #8 is open for integration into `main`.
 **Feature-branch base commit:** `0a87e1de41954673f417a031aaed9ed2030033a5` (`feat(reporting): complete M2 reporting and observability`).
-**Local follow-up diff:** Five source/test files modified; 24 insertions and 8 deletions. These changes are not yet committed.
+**Closeout commit:** `a5781a8` (`feat(m2): finalize reporting and observability`), containing the five source/test follow-up changes and synchronized M2 documentation.
 
 ## Outcome
 
@@ -71,9 +71,9 @@ The user reported these results after removing temporary diagnostics:
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `Invoke-Pester .\tests\GWM.Integration.Tests.ps1` | 22 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive                                                                      |
 | `Invoke-Pester .\tests`                           | 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive                                                                      |
-| `git diff --check`                                | Clean; completed without whitespace errors; line-ending conversion warnings may be displayed in the latest user-reported check |
+| `git diff --check`                                | No whitespace errors; Git emitted LF-to-CRLF conversion warnings for `M2-CLOSEOUT.md`, `M2-PLAN.md`, and `ROADMAP.md` |
 
-Environment: Windows PowerShell 5.1 and Pester 3.4.0, as recorded for this local verification environment. Results were run by the user; no CI result is claimed. The full-suite result applies to the local source/test state after the five-file follow-up diff was applied and before this documentation synchronization. The current `git diff --check` result was separately reported clean.
+Environment: Windows PowerShell 5.1 and Pester 3.4.0, as recorded for this local verification environment. Results were run by the user; no CI result is claimed. The full-suite result applies to the local source/test state after the five-file follow-up diff was applied and before documentation-only closeout edits. The final pre-commit `git diff --check` reported no whitespace errors; Git displayed LF-to-CRLF conversion warnings for the three documentation files listed above.
 
 The integration suite covers the shared Scan/Sync output pipeline, JSON-only mode, disabled history/logging, optional HTML failure, required JSON failure, and exit-code precedence when repository and output failures coexist.
 
@@ -88,4 +88,4 @@ Manual offline inspection of generated Scan and Sync HTML reports passed:
 
 The empty-result renderer has automated test coverage, but its output was not separately opened in a browser. PowerShell 7 compatibility and CI status are not claimed. The reported automated results are from Windows PowerShell 5.1 / Pester 3.4.0.
 
-The final code diff was reviewed and the latest user-reported `git diff --check` is clean. The five source/test changes remain uncommitted. This document records the verification checkpoint; it does not claim that M2 has been committed, pushed, merged, or released.
+The final code and documentation diffs were reviewed. Closeout commit `a5781a8` has been pushed to `feature/m2-reporting-observability`; PR #8 is open against `main`. M2 is not yet recorded as merged or released.
