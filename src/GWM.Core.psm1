@@ -150,7 +150,7 @@ function Get-GwmConfiguration {
 function Test-GwmPathWithinRoot {
     param([string]$Path, [string]$Root)
     $fullPath = [System.IO.Path]::GetFullPath($Path)
-    $fullRoot = [System.IO.Path]::GetFullPath($Root).TrimEnd('\\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    $fullRoot = [System.IO.Path]::GetFullPath($Root).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
     if (-not $fullPath.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
         return $false
     }
@@ -168,7 +168,7 @@ function Test-GwmPathWithinRoot {
         }
 
         $parent = [System.IO.Path]::GetDirectoryName($current)
-        if ([string]::IsNullOrEmpty($parent) -or $parent.Equals($Root.TrimEnd('\\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ([string]::IsNullOrEmpty($parent) -or $parent.Equals($Root.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
             break
         }
         $current = $parent
