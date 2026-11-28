@@ -118,7 +118,7 @@ try {
 
     $hasOpenRepository = $PSBoundParameters.ContainsKey('OpenRepository')
     if ($hasOpenRepository) {
-        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('Repository')) {
+        if ($PSBoundParameters.ContainsKey('Mode') -or $PSBoundParameters.ContainsKey('RepositorySelection')) {
             throw '-OpenRepository cannot be combined with -Mode or -Repository.'
         }
         if ([string]::IsNullOrWhiteSpace($OpenRepository)) {
@@ -156,7 +156,7 @@ try {
     # The CMD launcher forwards CLI values as strings; normalize comma-separated
     # names here so one or many explicit targets behave consistently.
     $repositoryNames = @()
-    if ($PSBoundParameters.ContainsKey('Repository')) {
+    if ($PSBoundParameters.ContainsKey('RepositorySelection')) {
         foreach ($value in $RepositorySelection) {
             $repositoryNames += @(([string]$value) -split ',')
         }
