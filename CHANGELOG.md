@@ -7,6 +7,9 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 ## [Unreleased]
 
 ### Added
+- Added Windows PowerShell 5.1 hardening for UTF-8 JSON configuration, strict recursive-discovery boolean validation, workspace reparse-point boundary checks, discovery reparse-point skipping, and safer history retention.
+- Added a disposable 10/50/100-repository Scan scale harness.
+- Added an allowlisted portable ZIP package builder with SHA-256 sidecar and packaging regression tests.
 - Added a shared versioned Scan/Sync report envelope with stable summary counts and explicit output-warning separation.
 - Added a standalone self-contained HTML report renderer with HTML encoding for dynamic values.
 - Added canonical output path resolution, immutable timestamped history artifacts, atomic latest-artifact writing, and constrained history retention.
@@ -26,9 +29,11 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - The empty-result HTML renderer has automated test coverage, but that output was not separately inspected in a browser.
 - The latest reported `git diff --check` found no whitespace errors; Git displayed LF-to-CRLF conversion warnings for documentation files. No CI run or PowerShell 7 compatibility result is claimed.
 
-### Planned
-- M3 workflow and usability: selective repository operations, clearer setup/configuration validation, and optional VS Code actions.
-- M4 release hardening: PowerShell compatibility, performance, CI, security review, and v1.0 release preparation.
+### M4 verification — 2026-11-28
+- User-reported full Pester suite: 98 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; tested code/test SHA `481e8f84b95380be9876269759149a643f23ecc8`.
+- Scale baseline recorded for 10/50/100 disposable local repositories; all report counts matched and failed count was zero. Exit code 1 was expected because fixtures had no upstreams. Results are a single preliminary run, not a formal performance limit.
+- Portable ZIP built successfully; SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`. Package tests and extracted Help smoke test passed. Initialization/no-overwrite and Scan from the extracted package remain pending.
+- PowerShell 7 and CI are not verified; no release or publication is authorized by this entry.
 
 ## M1 — Foundation (merged)
 

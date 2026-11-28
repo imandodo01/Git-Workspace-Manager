@@ -13,7 +13,7 @@ The delivery plan uses four product milestones. M1, M2, and M3 are complete and 
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
 | M2 — Reporting & Observability | Complete; merged to `main` via PR #8 (`227e9d5`) | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | M2 verification evidence and limitations are documented |
 | M3 — Workflow & Usability | Complete; merged to `main` via PR #9 (`b4d5618`) | Common repository workflows require less manual effort | Selective repository operations, safe initialization, explicit VS Code opening, help and CLI usability | Automated and manual workflow acceptance checks pass without weakening M1 safety boundaries |
-| M4 — Release & Hardening | In progress — audit and planning | Establish evidence for a reliable, secure, compatible, distributable GWM v1.0 candidate | PowerShell compatibility, reliability/edge cases, scale/performance, security review, test/CI readiness, documentation, packaging | M4 execution-pack acceptance criteria and release gate pass; release/tag remains separately approved |
+| M4 — Release & Hardening | In progress — hardening and PS 5.1 regression complete; final package smoke checks pending | Establish evidence for a reliable, secure, compatible, distributable GWM v1.0 candidate | PowerShell compatibility, reliability/edge cases, scale/performance, security review, test/CI readiness, documentation, packaging | M4 execution-pack acceptance criteria and release gate pass; release/tag/merge remain separately approved |
 
 ## M2 implementation snapshot
 
@@ -45,7 +45,7 @@ See [M3 Execution Pack](M3-EXECUTION-PACK.md) for the detailed evidence and limi
 
 ## M4 execution
 
-M4 has been approved and is in progress. The baseline, workstreams, acceptance criteria, sequencing, and known verification gaps are recorded in the [M4 Execution Pack](M4-EXECUTION-PACK.md). Runtime and platform support evidence is tracked in [Compatibility](COMPATIBILITY.md).
+M4 has been approved and is in progress. Windows PowerShell 5.1 full regression is 98/98 passing, the 10/50/100-repository Scan baseline is recorded, and the portable ZIP builder/package tests plus clean-extract Help smoke test have passed. Initialization/no-overwrite and Scan from the extracted package remain pending; PowerShell 7 remains unverified. Evidence and remaining gates are recorded in the [M4 Execution Pack](M4-EXECUTION-PACK.md) and [Compatibility](COMPATIBILITY.md).
 
 ## Delivery approach
 

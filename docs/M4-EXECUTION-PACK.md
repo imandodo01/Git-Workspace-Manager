@@ -1,6 +1,6 @@
 # M4 — Release & Hardening Execution Pack
 
-**Status:** In progress — initial hardening implemented; Windows PowerShell 5.1 regression and scale baseline recorded; portable package builder added; clean-extract validation pending.
+**Status:** In progress — hardening and regression verification complete on Windows PowerShell 5.1; portable package built and Help smoke-tested from a clean extraction; initialization and Scan smoke tests remain pending.
 **Branch:** `feature/m4-release-hardening`
 **Base:** `main` at `909946452111859b66afc6e337fbd8cc7b1c5878`
 **Scope approval:** User approved the M4 Release & Hardening scope on 2026-11-28.
@@ -167,7 +167,7 @@ Current repository test files identified on baseline `main`:
 - `GWM.Selection.Tests.ps1`
 - `GWM.Sync.Tests.ps1`
 
-The latest recorded full-suite result is the M3 user-reported 93/93 pass on Windows PowerShell 5.1 / Pester 3.4.0. This is historical baseline evidence, not verification of the M4 branch.
+The baseline M3 result was 93/93. The current M4 full-suite result is recorded in Section 12 and supersedes that historical baseline for the tested M4 code/test checkpoint.
 
 ## 6. Initial audit notes
 
@@ -182,13 +182,13 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 | Check | Result | Environment / evidence |
 |---|---|---|
 | Baseline branch/commit | Confirmed | `main` at `909946452111859b66afc6e337fbd8cc7b1c5878` |
-| Full Pester suite | Passed by user | 96 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` |
-| Diff whitespace check | Passed by user | `git diff --check main...HEAD` completed without reported errors at the same checkpoint |
+| Full Pester suite | Passed by user | 98 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code/test SHA `481e8f84b95380be9876269759149a643f23ecc8` |
+| Diff whitespace check | Passed by user | After syncing documentation-only commit `434bea0ec5184225e280bef56b7f0b1e7126fe43`, `git diff --check main...HEAD` completed with no output; working tree clean and branch up to date |
 | Scale harness | Passed with expected attention outcome | 10/50/100 disposable local repositories; 0 failed in all runs; exit code 1 because all fixtures lacked upstreams; one run only, preliminary measurements recorded below |
 | PowerShell 7 | Not run | Not installed/available in user's current environment; compatibility remains unverified |
 | GitHub Actions inventory | Confirmed absent | Recursive Git tree at the reviewed branch revision contains no `.github` directory or workflow files |
-| Package builder | Implemented; runtime verification pending | `scripts/Build-GWM.Package.ps1` creates an allowlisted `GWM-portable.zip` and SHA-256 sidecar; output defaults to ignored `dist/` and refuses overwrite unless `-Force` is supplied |
-| Package validation | Pending | `tests/GWM.Packaging.Tests.ps1` added; run full suite and clean-extract smoke tests on Windows PowerShell 5.1 |
+| Package builder | Passed by user | Builder completed successfully; generated `dist/GWM-portable.zip` and SHA-256 sidecar. Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046` |
+| Package validation | Partially passed by user | Full-suite packaging tests passed; ZIP contents were inspected; extracted package in a path containing spaces and `GWM\\Start-GWM.cmd -Help` worked. Initialization/no-overwrite and Scan from the extracted package have not yet been verified |
 
 ## 8. Out of scope and approvals
 
@@ -200,7 +200,7 @@ The latest recorded full-suite result is the M3 user-reported 93/93 pass on Wind
 
 ## 9. Current next action
 
-Complete the remaining release-readiness audit, reconcile the security and packaging findings, then build and validate a portable ZIP candidate from an explicit allowlist. Do not publish or tag without separate approval.
+Complete the remaining clean-package smoke tests: initialization/no-overwrite and Scan against a disposable workspace from the extracted ZIP. Then perform the final branch/diff review and report residual limitations. Do not publish, tag, or merge without separate approval.
 
 
 ## 10. Initial source audit findings
@@ -277,7 +277,8 @@ Capture the exact commit SHA tested and the output from each runtime. If any tes
 
 ## 12. User-run verification results — 2026-11-28
 
-**Exact tested branch HEAD:** `9ea126c8349ff38ebd3770b95b742fbc70fd50b2`
+**Exact tested code/test SHA:** `481e8f84b95380be9876269759149a643f23ecc8`  
+**Latest branch HEAD at documentation update:** `434bea0ec5184225e280bef56b7f0b1e7126fe43` (documentation-only commit after the tested code/test SHA)
 **Environment:** Windows PowerShell 5.1.26100.9818 (Desktop), Pester 3.4.0, Git 2.45.1.windows.1.
 
 ### Full regression suite
@@ -286,16 +287,16 @@ Command: `Invoke-Pester .\\tests`
 
 | Result | Count |
 |---|---:|
-| Passed | 96 |
+| Passed | 98 |
 | Failed | 0 |
 | Skipped | 0 |
 | Pending | 0 |
 | Inconclusive | 0 |
-| Duration | 88.65 seconds |
+| Duration | 89.66 seconds |
 
 The user also ran `git diff --check main...HEAD`; it completed without reported errors.
 
-This is a successful full-suite verification for the exact SHA above. It supersedes the historical M3 93-test result for this M4 checkpoint, but does not verify later commits or PowerShell 7.
+This is a successful full-suite verification for the exact code/test SHA above. The subsequent branch commit `434bea0` changed only documentation whitespace; no code or test files changed after the verified SHA. It supersedes the historical M3 93-test result for this M4 checkpoint, but does not verify PowerShell 7.
 
 ### Scale benchmark
 
@@ -315,10 +316,17 @@ The measurements are a single run on one machine and are preliminary. They sugge
 
 PowerShell 7 is not installed or available in the user's current environment. Its compatibility remains unverified and is not a blocker for continued Windows PowerShell 5.1 hardening. Do not claim PowerShell 7 support until it is tested on an actual PowerShell 7 runtime.
 
-### Next verification gate
+### Packaging verification — user-run
 
-- Run the full Pester suite, including the new packaging tests, on Windows PowerShell 5.1.
-- Build the ZIP from a clean branch checkout and extract it into a path containing spaces.
-- Verify Help, initialization/no-overwrite, and Scan against a disposable workspace from the extracted package.
-- Record the exact tested SHA and package checksum.
+- Full Pester suite including `tests/GWM.Packaging.Tests.ps1`: 98 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive; 89.66 seconds.
+- Package builder completed successfully and produced `dist/GWM-portable.zip` plus its SHA-256 sidecar.
+- Package SHA-256: `8de6c9967117546cc73a348f9ab559db364a48e58919b9faf2cbfd0dabb5f046`.
+- ZIP entry listing was inspected; expected launcher, source, config template, and docs were present with Windows ZIP path separators.
+- Package was extracted to a temporary directory whose path contains spaces. `GWM\\Start-GWM.cmd -Help` completed successfully.
+- Initialization/no-overwrite and Scan from the extracted package have not yet been verified. These remain the final packaging acceptance checks.
+
+### Remaining verification gate
+
+- From the extracted package, run initialization against a disposable test directory and confirm it creates the local settings file without overwriting an existing one.
+- Configure a disposable workspace containing at least one local Git repository and run Scan from the extracted package; confirm the report is written and no fetch or repository mutation occurs.
 - Keep PowerShell 7 marked unverified unless a separate environment becomes available.

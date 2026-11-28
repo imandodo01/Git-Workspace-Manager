@@ -12,10 +12,10 @@
 | Component | Supported version(s) | Minimum version | Tested version(s) | Verification evidence | Status / notes |
 |---|---|---|---|---|---|
 | Operating system | Windows 10/11 (initial target) | Windows 10 | Windows version not recorded in the M3 checkpoint | M3 local test report records PowerShell version only | Target documented; OS version evidence incomplete |
-| PowerShell | Windows PowerShell 5.1 | 5.1 | 5.1.26100.9818 | User-reported M4 full suite: 96 passed, 0 failed, 0 skipped; Pester 3.4.0; tested branch SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` | Verified for this M4 branch checkpoint; rerun after subsequent code changes and before release |
+| PowerShell | Windows PowerShell 5.1 | 5.1 | 5.1.26100.9818 | User-reported M4 full suite: 98 passed, 0 failed, 0 skipped; Pester 3.4.0; tested code/test SHA `481e8f84b95380be9876269759149a643f23ecc8` | Verified for this M4 branch checkpoint; rerun after subsequent code changes and before release |
 | PowerShell | PowerShell 7 | To be decided after verification | Not installed / not available in user's current environment | None | Desired compatibility; not verified; does not block continued PS 5.1 hardening |
 | Git for Windows | Installed Git CLI on PATH | To be established | Version not recorded | None in M3 checkpoint | Required dependency; exact tested version to record in M4 |
-| Pester | Test-only dependency; not a runtime dependency | 3.4-compatible syntax currently used | 3.4.0 | User-reported M4 full suite: 96 passed, 0 failed, 0 skipped at branch SHA `9ea126c8349ff38ebd3770b95b742fbc70fd50b2` | Verified under Windows PowerShell 5.1; PowerShell 7 test compatibility remains unverified |
+| Pester | Test-only dependency; not a runtime dependency | 3.4-compatible syntax currently used | 3.4.0 | User-reported M4 full suite: 98 passed, 0 failed, 0 skipped at code/test SHA `481e8f84b95380be9876269759149a643f23ecc8` | Verified under Windows PowerShell 5.1; PowerShell 7 test compatibility remains unverified |
 | VS Code CLI | Optional, only for `-OpenRepository` | N/A | Version not recorded | M3 manual opening test passed | Optional integration; exact version to record if included in release matrix |
 
 ## Key dependency constraints
@@ -41,11 +41,13 @@
 - M3 did not verify PowerShell 7 compatibility.
 - The M3 verification record did not capture the Windows OS build or Git version.
 - No CI verification is recorded at the M4 baseline.
-- Package validation has not been performed.
+- Portable ZIP builder and package tests passed on Windows PowerShell 5.1; clean-extract Help smoke test passed from a path containing spaces. Initialization/no-overwrite and Scan from the extracted package remain unverified.
 
 ## Change history
 
 | Date | Change | Evidence / reason |
 |---|---|---|
 | 2026-11-28 | Initial matrix | Created for M4; records existing M3 evidence and explicit verification gaps |
-| 2026-11-28 | M4 PowerShell 5.1 run | 96 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested branch SHA recorded above |
+| 2026-11-28 | M4 PowerShell 5.1 run | 98 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0; exact tested code/test SHA recorded above |
+
+| 2026-11-28 | Portable package smoke test | Package built and checksum recorded; extracted launcher Help passed from a path containing spaces. Initialization and Scan smoke tests remain pending. |
