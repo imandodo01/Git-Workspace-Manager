@@ -27,7 +27,7 @@ M2-A through M2-E3 are implemented in the current feature branch, including the 
 | M2-E1 | Reporting/logging defaults, normalization, and validation | Configuration tests included in full suite | Implemented and verified |
 | M2-E2 | Reporting, history, and logging modules integrated into the CLI | Integration suite: 22 passed, 0 failed | Implemented and verified |
 | M2-E3 | Required/optional output failure handling and exit-code precedence | Integration cases cover JSON-only mode, disabled history/logging, optional HTML failure, required JSON failure, and repository-failure precedence | Implemented and verified |
-| M2-E4 | Final documentation, security, and regression review | Full suite: 77 passed, 0 failed; final documentation review in progress | Automated verification and manual offline HTML inspection passed; final diff review and commit remain |
+| M2-E4 | Final documentation, security, and regression review | Full suite: 77 passed, 0 failed; final code diff reviewed; documentation synchronization in progress | Automated verification, manual offline HTML inspection, and code-diff review passed; final documentation review and closeout commit remain |
 
 The latest results were reported by the user after cleanup of temporary diagnostics:
 
@@ -177,7 +177,7 @@ Parallelism is conditional on available contributors/agents and isolated ownersh
 4. **Logging privacy — implemented:** one UTF-8 NDJSON log is written per run when enabled. Fields are allowlisted and sensitive URL/user-info, common secret assignments, and Bearer values are redacted. Logging retention defaults to 30 files across Scan and Sync; zero disables pruning.
 5. **Output failure semantics — implemented and integration-tested:** latest JSON is required and its failure produces exit code 2. HTML, history, and logging are optional; their failures are surfaced as output warnings and produce exit code 1 unless a repository/required-output failure already requires exit code 2. Repository outcomes remain distinct from output warnings.
 6. **Configuration formats — implemented:** JSON is mandatory; HTML is optional. `keepHistory=false` disables timestamped history, and `logging.enabled=false` causes no log-directory or log-file side effects.
-7. **Acceptance boundary:** Scan and Sync HTML were manually inspected offline. Layout, Unicode, paths, and repository names were readable, with no external dependency observed. Empty-result behavior was not explicitly verified. Final diff review and commit remain.
+7. **Acceptance boundary:** Scan and Sync HTML were manually inspected offline. Layout, Unicode, paths, and repository names were readable, with no external dependency observed. The empty-result renderer has automated test coverage but was not separately inspected in a browser. The final code diff was reviewed; the latest user-reported `git diff --check` was clean. PowerShell 7 compatibility and CI are not claimed. Documentation synchronization and the closeout commit remain.
 
 ## M2 exit gate
 

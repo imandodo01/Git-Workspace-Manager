@@ -56,7 +56,7 @@ function ConvertTo-GwmSafeLogText {
     $safe = ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $Value
     $safe = [regex]::Replace(
         $safe,
-        '(?i)\b(password|passwd|token|access_token|api[_-]?key|secret|authorization)\b(\s*[:=]\s*)(["'']?)[^\s,;''"]+\3',
+        '(?i)\b(password|passwd|token|access_token|api[_-]?key|secret|authorization)\b(\s*[:=]\s*)("[^"]*"|''[^'']*''|Bearer\s+[A-Za-z0-9._~+/-]+=*|[^\s,;]+)',
         '$1$2[REDACTED]'
     )
     $safe = [regex]::Replace($safe, '(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*', 'Bearer [REDACTED]')

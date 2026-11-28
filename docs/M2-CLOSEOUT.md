@@ -2,8 +2,9 @@
 
 **Checkpoint date:** 2026-11-28  
 **Branch:** `feature/m2-reporting-observability`  
-**State:** Implementation, automated local verification, and manual offline HTML inspection complete; final commit pending.  
-**Commit:** Not created as part of this documentation update.
+**State:** Implementation, automated local verification, manual offline HTML inspection, and final code-diff review complete. Documentation synchronization and the final closeout commit are pending.
+**Feature-branch base commit:** `0a87e1de41954673f417a031aaed9ed2030033a5` (`feat(reporting): complete M2 reporting and observability`).
+**Local follow-up diff:** Five source/test files modified; 24 insertions and 8 deletions. These changes are not yet committed.
 
 ## Outcome
 
@@ -40,25 +41,25 @@ The JSON report is the canonical machine-readable format. HTML is generated from
 
 ## Configuration behavior
 
-| Setting | Default | Behavior |
-|---|---|---|
-| `reporting.formats` | `['json', 'html']` | JSON is mandatory; HTML is optional |
-| `reporting.outputDirectory` | `reports` | Relative to `ProjectRoot`; rooted paths and `.` / `..` segments are rejected |
-| `reporting.keepHistory` | `true` | `false` disables timestamped report history |
-| `reporting.retentionCount` | `30` | Applied separately per mode and format; `0` disables pruning |
-| `logging.enabled` | `true` | `false` creates no log directory or file |
-| `logging.path` | `logs` | Relative to `ProjectRoot` |
-| `logging.retentionCount` | `30` | Applies across Scan and Sync logs; `0` disables pruning |
+| Setting                     | Default            | Behavior                                                                     |
+| --------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `reporting.formats`         | `['json', 'html']` | JSON is mandatory; HTML is optional                                          |
+| `reporting.outputDirectory` | `reports`          | Relative to `ProjectRoot`; rooted paths and `.` / `..` segments are rejected |
+| `reporting.keepHistory`     | `true`             | `false` disables timestamped report history                                  |
+| `reporting.retentionCount`  | `30`               | Applied separately per mode and format; `0` disables pruning                 |
+| `logging.enabled`           | `true`             | `false` creates no log directory or file                                     |
+| `logging.path`              | `logs`             | Relative to `ProjectRoot`                                                    |
+| `logging.retentionCount`    | `30`               | Applies across Scan and Sync logs; `0` disables pruning                      |
 
 Report and log paths are validated beneath `ProjectRoot`. Retention is restricted to GWM-owned filename patterns in the target directory's direct children; unrelated files and directories are preserved.
 
 ## Exit-code contract
 
-| Exit code | Meaning |
-|---:|---|
-| `0` | Repository outcomes are successful and no output warnings occurred |
-| `1` | At least one repository needs attention, or an optional HTML/history/logging/retention output warning occurred |
-| `2` | A repository failed, required latest JSON could not be written, or startup/configuration failed |
+| Exit code | Meaning                                                                                                        |
+| --------: | -------------------------------------------------------------------------------------------------------------- |
+|       `0` | Repository outcomes are successful and no output warnings occurred                                             |
+|       `1` | At least one repository needs attention, or an optional HTML/history/logging/retention output warning occurred |
+|       `2` | A repository failed, required latest JSON could not be written, or startup/configuration failed                |
 
 Exit code `2` takes precedence over `1`. A required latest JSON write failure cannot be reported as success. Optional output failures do not rewrite repository-level classifications or sync statuses.
 
@@ -66,13 +67,13 @@ Exit code `2` takes precedence over `1`. A required latest JSON write failure ca
 
 The user reported these results after removing temporary diagnostics:
 
-| Check | Result |
-|---|---|
-| `Invoke-Pester .\tests\GWM.Integration.Tests.ps1` | 22 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive |
-| `Invoke-Pester .\tests` | 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive |
-| `git diff --check` | No output |
+| Check                                             | Result                                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `Invoke-Pester .\tests\GWM.Integration.Tests.ps1` | 22 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive                                                                      |
+| `Invoke-Pester .\tests`                           | 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive                                                                      |
+| `git diff --check`                                | Clean; completed without whitespace errors; line-ending conversion warnings may be displayed in the latest user-reported check |
 
-Environment: Windows PowerShell 5.1 and Pester 3.4.0, as recorded for this local verification environment. Results were run by the user; no CI result is claimed. The full-suite result applies to the local branch state tested before the documentation-only update.
+Environment: Windows PowerShell 5.1 and Pester 3.4.0, as recorded for this local verification environment. Results were run by the user; no CI result is claimed. The full-suite result applies to the local source/test state after the five-file follow-up diff was applied and before this documentation synchronization. The current `git diff --check` result was separately reported clean.
 
 The integration suite covers the shared Scan/Sync output pipeline, JSON-only mode, disabled history/logging, optional HTML failure, required JSON failure, and exit-code precedence when repository and output failures coexist.
 
@@ -85,4 +86,6 @@ Manual offline inspection of generated Scan and Sync HTML reports passed:
 3. Unicode text displayed correctly.
 4. Empty-result behavior was not explicitly verified.
 
-PowerShell 7 compatibility and CI status are not claimed by this checkpoint. The reported automated results are from Windows PowerShell 5.1 / Pester 3.4.0. Final diff review and the M2 commit complete this checkpoint.
+The empty-result renderer has automated test coverage, but its output was not separately opened in a browser. PowerShell 7 compatibility and CI status are not claimed. The reported automated results are from Windows PowerShell 5.1 / Pester 3.4.0.
+
+The final code diff was reviewed and the latest user-reported `git diff --check` is clean. The five source/test changes remain uncommitted. This document records the verification checkpoint; it does not claim that M2 has been committed, pushed, merged, or released.

@@ -15,18 +15,19 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - Integrated Scan/Sync CLI output generation for latest JSON, optional self-contained HTML, timestamped history, and privacy-safe per-run logs.
 
 ### Changed
-- Updated project status, roadmap, architecture, security, test plan, and M2 plan to distinguish implemented helper modules from pending CLI integration.
-- Wired the CLI to normalized reporting/logging settings and canonical ProjectRoot-relative output paths.
-- Defined exit-code precedence: 2 for repository failures, required latest JSON failures, or fatal startup/configuration failures; otherwise 1 for attention states or optional output warnings; 0 only when no such conditions exist.
+- Integrated the shared reporting, history, and logging modules into the Scan/Sync CLI flow using normalized settings and ProjectRoot-relative output paths.
+- Defined exit-code precedence: `2` for repository failures, required latest JSON failures, or fatal startup/configuration failures; otherwise `1` for attention states or optional output warnings; `0` only when none of those conditions occur.
+- Added fail-closed CLI event classification for unexpected repository statuses and expanded secret redaction to cover quoted multi-word values and Bearer authorization values.
 
 ### Verification
-- User-reported successive full-suite checkpoints: 45, 51, 60, 67, and 72 passed with zero failures as M2 workstreams were added.
-- The latest 72-test output did not include exact PowerShell/Pester versions. See [Test Plan](docs/TEST-PLAN.md) and [M2 Execution Pack](docs/M2-EXECUTION-PACK.md) for checkpoint details and remaining checks.
-- The CLI integration has been implemented but has not yet been executed in the Windows PowerShell environment. E3 integration tests and manual offline HTML/history/logging verification remain pending.
+- Latest user-reported local verification: **22 integration tests passed** and **77 tests passed** in the full Pester suite, with zero failures, skips, pending, or inconclusive tests.
+- Environment: Windows PowerShell 5.1 and Pester 3.4.0.
+- The user manually inspected generated Scan and Sync HTML reports offline; layout, Unicode, paths, and repository names were readable, and no external dependency was observed.
+- The empty-result HTML renderer has automated test coverage, but that output was not separately inspected in a browser.
+- `git diff --check` was clean in the latest user-reported check. No CI run or PowerShell 7 compatibility result is claimed.
 
 ### Planned
-- Added disposable-repository CLI integration coverage for default/configured output artifacts, disabled outputs, optional/required output failures, and exit-code precedence. These tests are awaiting local execution.
-- M2-E4: complete security/regression review, manual offline HTML checks, compatibility verification, and final acceptance.
+- M2 closeout: synchronize milestone documentation, review the complete local diff, and create the final coherent M2 commit.
 - M3 workflow and usability: selective repository operations, clearer setup/configuration validation, and optional VS Code actions.
 - M4 release hardening: PowerShell compatibility, performance, CI, security review, and v1.0 release preparation.
 

@@ -54,7 +54,7 @@ function New-GwmIntegrationFixture {
     Invoke-GwmTestGit -RepositoryPath $seedPath -Arguments @('push', '-u', 'origin', $branch) | Out-Null
     & git "--git-dir=$remotePath" symbolic-ref HEAD ("refs/heads/" + $branch) 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to set disposable remote HEAD.' }
-    & git clone $remotePath $localPath 2>&1 | Out-Null
+    Invoke-GwmTestGit -RepositoryPath $fixtureRoot -Arguments @('clone', $remotePath, $localPath) | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to clone disposable bare remote.' }
     Invoke-GwmTestGit -RepositoryPath $localPath -Arguments @('config', 'user.name', 'GWM Integration Test') | Out-Null
     Invoke-GwmTestGit -RepositoryPath $localPath -Arguments @('config', 'user.email', 'gwm-test@example.invalid') | Out-Null
@@ -371,6 +371,10 @@ Describe 'GWM repository state integration' {
         @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.json').Count | Should Be 1
         @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.html').Count | Should Be 1
         @(Get-ChildItem -LiteralPath $logDirectory -Filter 'gwm-scan-*.log').Count | Should Be 1
+        $logPath = (Get-ChildItem -LiteralPath $logDirectory -Filter 'gwm-scan-*.log')[0].FullName
+        $logEntries = @(Get-Content -LiteralPath $logPath | ForEach-Object { ConvertFrom-Json -InputObject $_ })
+        @($logEntries | Where-Object { $_.Event -eq 'RunStarted' }).Count | Should Be 1
+        @($logEntries | Where-Object { $_.Event -eq 'RunCompleted' }).Count | Should Be 1
 
         $latest = Get-Content -LiteralPath $latestJsonPath -Raw | ConvertFrom-Json
         $historyPath = @(Get-ChildItem -LiteralPath $historyDirectory -Filter 'gwm-scan-*.json')[0].FullName

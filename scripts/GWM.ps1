@@ -123,13 +123,25 @@ try {
         }
     }
 
-    $events = @()
+    $events = @(
+        [pscustomobject]@{
+            Timestamp = $runStartedAt.ToString('o')
+            Event     = 'RunStarted'
+        }
+    )
     foreach ($result in @($results)) {
         $status = if ($Mode -eq 'Scan') { [string]$result.Classification } else { [string]$result.SyncStatus }
-        if ($status -eq 'FAILED' -or $status -eq 'NEEDS_ATTENTION') {
+        $isFailed = $status -eq 'FAILED'
+        if ($Mode -eq 'Scan') {
+            $isAttention = $status -ne 'UP_TO_DATE' -and -not $isFailed
+        }
+        else {
+            $isAttention = $status -ne 'UPDATED' -and $status -ne 'UP_TO_DATE' -and -not $isFailed
+        }
+        if ($isFailed -or $isAttention) {
             $events += [pscustomobject]@{
                 Timestamp  = [DateTimeOffset]::Now.ToString('o')
-                Event      = if ($status -eq 'FAILED') { 'RepositoryFailed' } else { 'RepositoryNeedsAttention' }
+                Event      = if ($isFailed) { 'RepositoryFailed' } else { 'RepositoryNeedsAttention' }
                 Repository = [string]$result.Name
                 Error      = [string]$result.Reason
             }

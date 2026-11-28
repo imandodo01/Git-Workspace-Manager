@@ -454,3 +454,30 @@ Added disposable-repository CLI integration cases for:
 - Repository failure taking precedence over an optional HTML output warning (exit code 2).
 
 The integration fixture remains isolated to a temporary workspace and disposable local Git repositories. The test source has not yet been executed; run the full Pester suite on Windows PowerShell 5.1 / Pester 3.4.0 before treating E3 as verified.
+
+
+## M2-E4 final verification and documentation checkpoint — 2026-11-28
+
+**Status: Implementation and local verification complete; documentation/commit closeout pending.**
+
+### Source and test diff reviewed
+- Feature branch: `feature/m2-reporting-observability`.
+- Base branch commit: `0a87e1de41954673f417a031aaed9ed2030033a5` (`feat(reporting): complete M2 reporting and observability`).
+- The local follow-up diff contains five modified files: `scripts/GWM.ps1`, `src/GWM.Logging.psm1`, `tests/GWM.Integration.Tests.ps1`, `tests/GWM.Logging.Tests.ps1`, and `tests/GWM.Sync.Tests.ps1`.
+- Diff summary reported by the user: 24 insertions and 8 deletions.
+- The code changes were reviewed. They add a run-start event, fail-closed handling for unexpected repository statuses, stronger redaction for quoted multi-word secrets and Bearer authorization values, and shared Git fixture invocation in integration tests.
+- The latest user-reported `git diff --check` completed with no output. The working tree still contains the five modified source/test files; they are not committed.
+
+### Verification evidence
+- Integration suite: **22 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive**.
+- Full suite: **77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive**.
+- Environment: Windows PowerShell 5.1 and Pester 3.4.0.
+- The user manually inspected Scan and Sync HTML reports offline. Layout, Unicode, paths, and repository names were readable; no external dependency was observed.
+- The empty-result renderer has automated test coverage, but its generated HTML was not separately inspected in a browser.
+- PowerShell 7 compatibility has not been tested. No CI run/result is claimed.
+
+### Closeout boundary
+- The documentation set is being synchronized to reflect the verified implementation and the limitations above.
+- No final closeout commit has been created for the five-file source/test diff and documentation updates.
+- No push, pull request, merge to `main`, or release is claimed.
+- Preserve the historical checkpoints above; this entry supersedes their earlier statements that E2/E3 execution and offline HTML verification were still pending.

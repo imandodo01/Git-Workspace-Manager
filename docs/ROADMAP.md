@@ -4,15 +4,14 @@
 
 Git Workspace Manager (GWM) is a Windows-first, local utility for inspecting and safely synchronizing multiple Git repositories. It remains independent from DevEnv Manager. Integration or consolidation is only a future option to reassess after both tools mature; it is not part of this roadmap.
 
-The delivery plan uses four product milestones. M1 is complete. M2 is the active implementation milestone on `feature/m2-reporting-observability`.
+The delivery plan uses four product milestones. M1 is complete. M2 implementation and local verification are complete on `feature/m2-reporting-observability`; final documentation review and commit remain before the milestone can be closed.
 
 ## Milestones
 
 | Milestone | Status | Outcome | Scope | Exit condition |
 |---|---|---|---|---|
 | M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
-| M2 — Reporting & Observability | Implementation, automated verification, and manual offline HTML inspection complete; final commit pending | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | Full local Pester suite passes; offline HTML inspection and final acceptance review are recorded |
-
+| M2 — Reporting & Observability | Implementation, local verification, manual offline HTML inspection, and final code-diff review complete; documentation/commit closeout pending | Consistent, inspectable Scan/Sync reports and operational history | Shared report contract, JSON/HTML latest artifacts, history, retention, structured local logs, redaction, output failure handling | Documentation accurately records evidence; final diff is reviewed and committed |
 | M3 — Workflow & Usability | Planned | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
 | M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
 
@@ -29,9 +28,9 @@ The M2 output pipeline is integrated into `scripts/GWM.ps1` for both Scan and Sy
 Latest user-reported verification on Windows PowerShell 5.1 / Pester 3.4.0:
 - `Invoke-Pester .\tests\GWM.Integration.Tests.ps1`: 22 passed, 0 failed.
 - `Invoke-Pester .\tests`: 77 passed, 0 failed, 0 skipped, 0 pending, 0 inconclusive.
-- `git diff --check`: no output (clean).
+- `git diff --check`: clean in the latest user-reported check (no whitespace errors or warnings).
 
-Scan and Sync HTML were manually inspected offline; no external dependencies were observed. Empty-result behavior was not explicitly verified. No CI result is claimed for this local checkpoint. See [M2 Closeout](M2-CLOSEOUT.md) for evidence.
+Scan and Sync HTML were manually inspected offline; no external dependencies were observed. The empty-result renderer has automated test coverage but was not separately inspected in a browser. PowerShell 7 and CI results are not claimed. See [M2 Closeout](M2-CLOSEOUT.md) for evidence.
 
 ## Delivery approach
 
