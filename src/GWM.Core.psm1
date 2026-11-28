@@ -150,8 +150,14 @@ function Get-GwmConfiguration {
 function Test-GwmPathWithinRoot {
     param([string]$Path, [string]$Root)
     $fullPath = [System.IO.Path]::GetFullPath($Path)
-    $fullRoot = [System.IO.Path]::GetFullPath($Root).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
-    if (-not $fullPath.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $fullRootPath = [System.IO.Path]::GetFullPath($Root)
+    if ($fullPath.Equals($fullRootPath, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return $true
+    }
+
+    $rootBoundary = $fullRootPath.TrimEnd('\\', '/')
+    $rootPrefix = $rootBoundary + [System.IO.Path]::DirectorySeparatorChar
+    if (-not $fullPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
         return $false
     }
 
@@ -159,7 +165,7 @@ function Test-GwmPathWithinRoot {
     # symbolic link beneath the trusted root can redirect a path elsewhere.
     # The configured root itself remains the explicit trust boundary.
     $current = $fullPath
-    while ($current.StartsWith($fullRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+    while ($current.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
         if (Test-Path -LiteralPath $current) {
             $item = Get-Item -LiteralPath $current -Force -ErrorAction Stop
             if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
@@ -168,7 +174,7 @@ function Test-GwmPathWithinRoot {
         }
 
         $parent = [System.IO.Path]::GetDirectoryName($current)
-        if ([string]::IsNullOrEmpty($parent) -or $parent.Equals($Root.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ([string]::IsNullOrEmpty($parent) -or $parent.TrimEnd('\\', '/').Equals($rootBoundary, [System.StringComparison]::OrdinalIgnoreCase)) {
             break
         }
         $current = $parent
