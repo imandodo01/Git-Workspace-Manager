@@ -6,13 +6,14 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 ## Status
 
-**M1 — Foundation is complete and merged to `main`.** The local-only Scan command and explicit Sync command are available. The user confirmed all 41 tests passed on Windows PowerShell 5.1 with Pester 3.4.0. The M1 merge commit is `d47379c7a8b51e8cdb6a76042eb3549864ecb620`.
+**M1–M4 are complete and merged to `main`.** The M4 Release & Hardening work was merged through [PR #10](https://github.com/imandodo01/Git-Workspace-Manager/pull/10) on 2026-11-28 (merge commit `371c1f126bb0676b04a647d85fba4be054fb0708`). GWM is a verified v1.0 release candidate; no version tag or published release has been created.
 
-**M2 — Reporting & Observability is complete and merged to `main` in commit `227e9d5c1aa5979258ed31ad5d962d90421bc369`.** The CLI now produces the shared versioned JSON report, optional self-contained HTML, timestamped history, and privacy-filtered NDJSON logs for Scan and Sync. The latest user-reported verification is 22/22 integration tests and 77/77 tests across the full Pester suite on Windows PowerShell 5.1 / Pester 3.4.0. Manual offline inspection of the generated Scan and Sync HTML reports is complete. Both rendered correctly without observed external dependencies; empty-result behavior was not explicitly verified. See the [M2 Closeout](docs/M2-CLOSEOUT.md), [Product Roadmap](docs/ROADMAP.md), [M2 Plan](docs/M2-PLAN.md), and [M2 Execution Pack](docs/M2-EXECUTION-PACK.md).
+- **M1 — Foundation:** complete. Safe multi-repository Scan and explicit guarded Sync are available. See the M1 history in [Product Roadmap](docs/ROADMAP.md).
+- **M2 — Reporting & Observability:** complete and merged through PR #8. Scan and Sync produce the shared versioned JSON report, optional self-contained HTML, timestamped history, and privacy-filtered NDJSON logs. See [M2 Closeout](docs/M2-CLOSEOUT.md).
+- **M3 — Workflow & Usability:** complete and merged through PR #9. Selective repository operations, safe initialization, explicit VS Code opening, and CLI help are available. See [M3 Execution Pack](docs/M3-EXECUTION-PACK.md).
+- **M4 — Release & Hardening:** complete and merged through PR #10. The final Windows PowerShell 5.1 regression suite passed **100/100 tests**, including **4/4 packaging tests**. The portable package was rebuilt and smoke-tested from an extracted copy; Help, Initialize, and Scan succeeded and generated HTML, JSON, and log artifacts. See the canonical [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) and [Compatibility Matrix](docs/COMPATIBILITY.md).
 
-**M3 — Workflow & Usability is complete and merged to `main` via PR #9** (merge commit `b4d561871f476acc36e9471472558433bd211168`). Selective repository operations, safe initialization, explicit VS Code opening, and CLI help are available. The user-reported full verification was 93 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100.9818 / Pester 3.4.0. See [M3 Execution Pack](docs/M3-EXECUTION-PACK.md).
-
-**M4 — Release & Hardening implementation and verification are complete** on `feature/m4-release-hardening`, pending final branch review and a separate merge/release decision. Windows PowerShell 5.1 regression is 98/98 passing. The portable ZIP builder and package tests pass; extracted-package Help, Initialize/no-overwrite, and Scan smoke tests also pass from a temporary path containing spaces. PowerShell 7 remains unverified. See the [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) and [Compatibility Matrix](docs/COMPATIBILITY.md) for evidence and limitations.
+**Verified environment:** Windows PowerShell 5.1.26100.9818, Pester 3.4.0, Git 2.45.1.windows.1. The tested M4 branch HEAD was `549b5001ebc02e1bb0c7be620bcc20e442afd06b`; merge commit on `main` is recorded above. PowerShell 7 remains unverified. No GitHub Actions workflow/CI result is claimed.
 
 ## Goals
 
@@ -38,46 +39,46 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 - Windows 10/11 (initial target).
 - Git for Windows available on PATH.
-- PowerShell 5.1 minimum target; PowerShell 7 compatibility is desired.
+- Windows PowerShell 5.1 minimum tested runtime; PowerShell 7 compatibility remains unverified.
 - No database, background service, or mandatory external module.
 
 ## Quick start
 
 1. Clone the repository's `main` branch.
-2. Run `.\Start-GWM.cmd -Initialize` to create `config/settings.json` from the example template. This command never overwrites an existing settings file.
+2. Run `.\\Start-GWM.cmd -Initialize` to create `config/settings.json` from the example template. This command never overwrites an existing settings file.
 3. Set `workspace.root` to an existing workspace directory.
 4. Leave `config/repositories.json` absent to use discovery mode; create it only when you want an explicit repository list.
 5. Run a local-only scan:
 
    ```powershell
-   .\Start-GWM.cmd
+   .\\Start-GWM.cmd
    ```
 
 6. When ready to update eligible repositories, explicitly run:
 
    ```powershell
-   .\Start-GWM.cmd -Mode Sync
+   .\\Start-GWM.cmd -Mode Sync
    ```
 
 7. Open one repository in VS Code only when explicitly requested:
 
    ```powershell
-   .\Start-GWM.cmd -OpenRepository Tymetry
+   .\\Start-GWM.cmd -OpenRepository Tymetry
    ```
 
-   This action opens one repository and does not run Scan or Sync. Use `.\Start-GWM.cmd -Help` to view usage without requiring configuration.
+   This action opens one repository and does not run Scan or Sync. Use `.\\Start-GWM.cmd -Help` to view usage without requiring configuration.
 
 8. Optionally limit Scan or Sync to named repositories:
 
    ```powershell
-   .\Start-GWM.cmd -Mode Scan -Repository Tymetry
-   .\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma
-   .\Start-GWM.cmd -Mode Sync -Repository Tymetry
+   .\\Start-GWM.cmd -Mode Scan -Repository Tymetry
+   .\\Start-GWM.cmd -Mode Scan -Repository Tymetry,Platforma
+   .\\Start-GWM.cmd -Mode Sync -Repository Tymetry
    ```
 
    Repository names are matched exactly (case-insensitively). Unknown, duplicate, or ambiguous names are rejected before any repository Git operation. Without `-Repository`, GWM processes all discovered repositories.
 
-9. Run tests with `Invoke-Pester .\tests` (Pester 3.4-compatible syntax).
+9. Run tests with `Invoke-Pester .\\tests` (Pester 3.4-compatible syntax).
 
 Scan is the default and does not fetch or change repositories. It compares local branches with the currently cached upstream tracking refs, so its result can be stale until a Sync fetch occurs. Sync fetches the configured remote and fast-forwards only eligible repositories.
 
@@ -92,16 +93,20 @@ Scan is the default and does not fetch or change repositories. It compares local
 - Latest JSON is required; HTML, history, and logs are optional outputs. All configured output paths resolve beneath ProjectRoot.
 - Exit codes: 0 when repository outcomes and outputs are successful; 1 when a repository needs attention or an optional output fails; 2 when a repository fails, required latest JSON fails, or startup/configuration fails. Code 2 takes precedence over code 1.
 
-See:
-- [Product roadmap](docs/ROADMAP.md)
-- [M2 plan](docs/M2-PLAN.md)
-- [M2 execution pack](docs/M2-EXECUTION-PACK.md)
+## Documentation map
+
+- [Product roadmap](docs/ROADMAP.md) — milestone status and product direction.
+- [M4 Execution Pack](docs/M4-EXECUTION-PACK.md) — canonical M4 scope, final verification evidence, limitations, and release decision.
+- [Compatibility Matrix](docs/COMPATIBILITY.md) — tested runtime/dependency matrix and known gaps.
+- [M2 Closeout](docs/M2-CLOSEOUT.md) and [M2 plan](docs/M2-PLAN.md) — historical M2 implementation detail.
+- [M3 Execution Pack](docs/M3-EXECUTION-PACK.md) — historical M3 implementation evidence.
 - [Specification](docs/SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Synchronization policy](docs/SYNC-POLICY.md)
 - [Configuration](docs/CONFIGURATION.md)
 - [Test plan](docs/TEST-PLAN.md)
 - [Security](docs/SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
 ## Relationship to DevEnv Manager
 
