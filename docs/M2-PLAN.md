@@ -6,15 +6,29 @@ Make each Scan and Sync run easy to understand, inspect later, and troubleshoot 
 
 M2 is a reporting and operational visibility milestone. It is not a GUI milestone and does not change Git synchronization policy.
 
-## Baseline facts
+## Historical planning baseline
+
+The following records describe the state when M2 was first planned; they are retained as historical context, not as the current implementation status:
 
 - M1 is merged to `main` at `d47379c7a8b51e8cdb6a76042eb3549864ecb620`.
-- The user confirmed all 41 Pester tests pass on Windows PowerShell 5.1 with Pester 3.4.0.
-- Scan and Sync currently write separate latest JSON snapshots under `reports/`.
-- At the M2 planning baseline, the entry point constructed Scan and Sync report objects separately and wrote JSON directly. M2-A has since introduced a shared versioned report envelope and updated the entry point to use it.
-- The example settings already contain reporting and logging options, but the current configuration loader and entry point do not yet implement those options.
-- The standalone HTML renderer module and its tests have been added on the M2 implementation branch; tests and browser/offline inspection are pending. Historical report retention and operational log retention are not implemented.
-- GitHub reports no CI workflow run or status check for the M1 merge commit. Local Pester confirmation is the available test evidence.
+- The user confirmed all 41 Pester tests passed on Windows PowerShell 5.1 with Pester 3.4.0.
+- At the planning baseline, Scan and Sync built separate report objects and wrote latest JSON directly. Reporting/logging configuration was not yet normalized by the loader, and HTML/history/logging helpers did not exist.
+
+## Current implementation checkpoint
+
+The current feature branch contains the following implemented work:
+
+| Workstream | Implementation | User-reported verification | Remaining boundary |
+|---|---|---|---|
+| M2-A | Shared versioned Scan/Sync report envelope | Full suite: 45 passed, 0 failed | CLI integration is a later E2 task |
+| M2-B | Standalone self-contained HTML renderer | Full suite: 51 passed, 0 failed; browser screenshot reviewed by user | Offline browser verification and CLI integration pending |
+| M2-C | Output path resolver, immutable history, atomic latest writer, retention | Full suite: 60 passed, 0 failed | End-to-end CLI behavior pending |
+| M2-D | Allowlisted UTF-8 NDJSON logging, redaction, disabled mode, chronological retention | Full suite: 67 passed, 0 failed | End-to-end CLI behavior pending |
+| M2-E1 | Reporting/logging configuration normalization and validation | Parser check passed; full suite: 72 passed, 0 failed | Settings are validated but not yet consumed by the CLI pipeline |
+
+The counts above are user-reported full-suite checkpoints at successive branch states; they are not separate test runs performed by this document update. The latest 72-test output did not include exact PowerShell and Pester versions. Do not infer that HTML/history/logging are available from the CLI: `scripts/GWM.ps1` still writes the legacy latest JSON directly.
+
+GitHub reported no CI workflow run or status check for the M1 merge commit. No CI result is claimed for the current M2 feature branch here.
 
 ## In scope
 
@@ -142,13 +156,13 @@ Parallelism is conditional on available contributors/agents and isolated ownersh
 - [ ] PowerShell 7 is tested where available; any compatibility gap is documented.
 - [ ] Example configuration and documentation match implemented behavior.
 
-## Risks and decisions to settle at the contract checkpoint
+## Resolved design decisions and remaining integration decisions
 
-1. **Output directory semantics:** the current example contains relative paths such as `../reports`, while the current entry point writes to the repository's `reports/` directory. Decide and document the base for relative paths before implementing retention.
-2. **Report compatibility:** current Scan and Sync objects differ. Normalize them without dropping M1 fields or changing existing consumers' expectations.
-3. **Retention safety:** pruning is destructive to generated report artifacts. Restrict it to validated, GWM-owned filenames under a canonical output directory and test with unrelated sentinel files.
-4. **Logging privacy:** Git error output is untrusted and may include URLs. Redact before serialization and test representative credential patterns.
-5. **Partial output failure:** define whether JSON is the canonical artifact if HTML or history fails. A failed secondary output must be visible and must not falsely imply the full report set was generated.
+1. **Output directory semantics — resolved:** reporting/logging paths are relative to ProjectRoot; rooted paths and explicit `.`/`..` segments are rejected. The example uses `reports` and `logs`.
+2. **Report compatibility — implemented:** Scan and Sync share a versioned envelope, preserve repository result properties, and retain unavailable divergence values as null.
+3. **Retention safety — helper implemented:** history/log pruning is restricted to GWM-owned direct-child filename patterns, with canonical parent checks and revalidation before deletion.
+4. **Logging privacy — helper implemented:** logging uses an allowlist and redacts URL credentials, common secret assignments, and Bearer values.
+5. **Partial output failure — integration decision still open:** define and document exit-code precedence for required latest JSON and secondary HTML/history/log failures before wiring the CLI. Preserve repository results and distinguish output failures from repository-level FAILED statuses.
 
 ## M2 exit gate
 
