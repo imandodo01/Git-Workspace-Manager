@@ -8,7 +8,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 
 **M1 — Foundation is complete and merged to `main`.** The local-only Scan command and explicit Sync command are available. The user confirmed all 41 tests passed on Windows PowerShell 5.1 with Pester 3.4.0. The M1 merge commit is `d47379c7a8b51e8cdb6a76042eb3549864ecb620`.
 
-**M2 — Reporting & Observability is in progress on `feature/m2-reporting-observability`.** The shared report envelope, standalone HTML renderer, history/retention helpers, structured logging helpers, and E1 configuration validation are implemented. The user has reported full-suite checkpoints of 45, 51, 60, 67, and most recently 72 passing tests with no failures. The exact PowerShell/Pester versions were not included in the latest 72-test output. These modules are not yet integrated into the CLI: `scripts/GWM.ps1` still writes the legacy latest JSON report directly. M2-E2 through E4 and end-to-end output verification remain pending. See the [Product Roadmap](docs/ROADMAP.md), [M2 Plan](docs/M2-PLAN.md), and [M2 Execution Pack](docs/M2-EXECUTION-PACK.md).
+**M2 — Reporting & Observability is in progress on `feature/m2-reporting-observability`.** The shared report envelope, self-contained HTML renderer, history/retention, privacy-safe logging, E1 configuration validation, and E2 CLI output integration are implemented. E2 is awaiting local Windows PowerShell/Pester verification; E3 exit-code and output-failure integration coverage, E4 security/regression closure, and offline browser checks remain pending. The latest historical full-suite checkpoint was 72 passed with no failures; exact PowerShell/Pester versions were not included in that output. See the [Product Roadmap](docs/ROADMAP.md), [M2 Plan](docs/M2-PLAN.md), and [M2 Execution Pack](docs/M2-EXECUTION-PACK.md).
 
 ## Goals
 
@@ -18,7 +18,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 - Keep Scan offline and read-only.
 - Fetch and fast-forward only when explicitly running Sync and all safety checks pass.
 - Skip unsafe or ambiguous states rather than attempting automatic repair.
-- Produce structured JSON reports and a concise terminal summary; HTML, history, and logging helpers are implemented but CLI integration is pending.
+- Produce a canonical JSON report, optional self-contained HTML, immutable history artifacts, privacy-safe operational logs, and a concise terminal summary.
 - Keep configuration, reports, and logs local to the user's machine.
 
 ## Non-goals
@@ -67,8 +67,9 @@ Scan is the default and does not fetch or change repositories. It compares local
 - Dirty, ahead, diverged, detached, no-upstream, and ambiguous states are not updated.
 - Fast-forward uses the exact fetched target SHA, rechecks state, and verifies the result.
 - A repository failure does not stop others.
-- The currently integrated CLI writes `reports/latest-scan.json` or `reports/latest-sync.json`. Additional HTML/history/log output helpers are not yet wired into the CLI.
-- Current Sync exit codes: 0 success/current, 1 at least one repository needs attention, 2 at least one repository fails. M2-E must define and test precedence when output failures are integrated.
+- Scan remains offline/read-only; Sync remains explicit and fast-forward-only.
+- Latest JSON is required; HTML, history, and logs are optional outputs. All configured output paths resolve beneath ProjectRoot.
+- Exit codes: 0 when repository outcomes and outputs are successful; 1 when a repository needs attention or an optional output fails; 2 when a repository fails, required latest JSON fails, or startup/configuration fails. Code 2 takes precedence over code 1.
 
 See:
 - [Product roadmap](docs/ROADMAP.md)

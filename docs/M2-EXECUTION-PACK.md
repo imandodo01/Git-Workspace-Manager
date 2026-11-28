@@ -413,3 +413,30 @@ This section is the durable recovery point if the current ChatGPT conversation b
 - The test counts above are user-reported results from prior sessions; they are historical evidence, not tests rerun during this documentation update.
 - No assistant-side PowerShell/Pester execution is claimed.
 - No CI run, offline browser verification, or final M2 acceptance is claimed unless separately recorded with evidence.
+
+
+## M2-E2 implementation checkpoint — 2026-11-28
+
+**Status: Implemented; local runtime verification pending.**
+
+### CLI integration delivered
+- \`scripts/GWM.ps1\` now imports and coordinates Core, Reporting, History, and Logging without duplicating repository-state or report-summary logic.
+- Scan and Sync both use the shared versioned report envelope. Scan remains offline/read-only; Sync remains explicit and uses the existing guarded fast-forward executor.
+- The validated \`reporting\` settings now control output directory, JSON/HTML formats, history enablement, and history retention. JSON remains mandatory.
+- The validated \`logging\` settings now control logging enablement, path, and retention.
+- Latest JSON is written atomically. Latest HTML is generated only when configured. Immutable JSON/HTML history artifacts are written beneath the configured report directory's \`history\` child and retained independently by mode and format.
+- Operational logs contain allowlisted run/repository events and summary counts through the existing privacy-safe logging module.
+- Output failures are added to \`OutputWarnings\`; repository results and Git decisions are not rewritten by report/log/history failures.
+- Latest output targets and configured report/history directories are checked against reparse-point and directory-conflict conditions before writes.
+
+### Exit-code contract
+- \`0\`: repository processing succeeded/current and all configured outputs succeeded.
+- \`1\`: at least one repository needs attention, or an optional HTML/history/log/retention output failed.
+- \`2\`: at least one repository failed, required latest JSON could not be written, or startup/configuration failed.
+- Precedence: \`2\` overrides \`1\`; optional output failures never mask repository outcomes.
+- A failed latest JSON write cannot be recorded inside that same latest JSON artifact; the failure is emitted to stderr and reflected in the process exit code.
+
+### Verification state
+- Static source integration completed against the current module interfaces.
+- No PowerShell parser, Pester suite, disposable Git integration test, browser/offline HTML check, or Windows PowerShell 5.1 execution has been run for this checkpoint.
+- M2-E3 owns automated coverage for exit-code precedence and output-failure isolation. M2-E4 retains combined regression, security review, offline browser verification, and final acceptance.
