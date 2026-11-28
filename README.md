@@ -61,7 +61,7 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
    .\Start-GWM.cmd -OpenRepository Tymetry
    ```
 
-   This action opens one repository and does not run Scan or Sync. Use ` .\Start-GWM.cmd -Help ` to view usage without requiring configuration.
+   This action opens one repository and does not run Scan or Sync. Use `.\Start-GWM.cmd -Help` to view usage without requiring configuration.
 
 8. Optionally limit Scan or Sync to named repositories:
 

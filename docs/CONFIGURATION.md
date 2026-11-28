@@ -78,8 +78,8 @@ See `config/settings.example.json`. Its values are illustrative and must not con
 
 ## 7. Setup and editor actions
 
-- Run ` .\Start-GWM.cmd -Initialize ` to create `config/settings.json` from the tracked template.
+- Run `.\Start-GWM.cmd -Initialize` to create `config/settings.json` from the tracked template.
 - Initialization fails safely when the destination already exists; it never overwrites user configuration.
 - After initialization, set `workspace.root` to an existing directory before Scan or Sync.
-- Use ` .\Start-GWM.cmd -OpenRepository <name> ` to open exactly one discovered repository in VS Code. This action does not run Scan or Sync.
-- Use ` .\Start-GWM.cmd -Help ` to view usage without requiring valid configuration.
+- Use `.\Start-GWM.cmd -OpenRepository <name>` to open exactly one discovered repository in VS Code. This action does not run Scan or Sync.
+- Use `.\Start-GWM.cmd -Help` to view usage without requiring valid configuration.
