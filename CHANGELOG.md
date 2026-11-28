@@ -18,6 +18,7 @@ The format follows Keep a Changelog conventions. Versions will use Semantic Vers
 - Integrated Scan/Sync CLI output generation for latest JSON, optional self-contained HTML, timestamped history, and privacy-safe per-run logs.
 
 ### Changed
+- Hardened forced package replacement: build and checksum in a destination-volume staging directory, back up prior artifacts during promotion, and attempt rollback on promotion failure.
 - Integrated the shared reporting, history, and logging modules into the Scan/Sync CLI flow using normalized settings and ProjectRoot-relative output paths.
 - Defined exit-code precedence: `2` for repository failures, required latest JSON failures, or fatal startup/configuration failures; otherwise `1` for attention states or optional output warnings; `0` only when none of those conditions occur.
 - Added fail-closed CLI event classification for unexpected repository statuses and expanded secret redaction to cover quoted multi-word values and Bearer authorization values.
