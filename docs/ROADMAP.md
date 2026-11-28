@@ -4,21 +4,40 @@
 
 Git Workspace Manager (GWM) is a Windows-first, local utility for inspecting and safely synchronizing multiple Git repositories. It remains independent from DevEnv Manager. Integration or consolidation is only a future option to reassess after both tools mature; it is not part of this roadmap.
 
-The delivery plan uses four product milestones. M1 is complete. M2 is the active planning target.
+The delivery plan uses four product milestones. M1 is complete. M2 is the active implementation milestone on `feature/m2-reporting-observability`.
 
 ## Milestones
 
-| Milestone | Outcome | Scope | Exit condition |
-|---|---|---|---|
-| M1 — Foundation | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
-| M2 — Reporting & Observability | Reports and run history are useful, inspectable, and safe | Stable report contract, HTML reports, JSON/HTML history, retention, structured local logs, redaction and output security | Report and logging acceptance criteria pass on supported PowerShell |
-| M3 — Workflow & Usability | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
-| M4 — Release & Hardening | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
+| Milestone | Status | Outcome | Scope | Exit condition |
+|---|---|---|---|---|
+| M1 — Foundation | Complete; merged to `main` | Safe multi-repository inspection and synchronization | Configuration loading, discovery, Scan, explicit guarded Sync, JSON snapshots, safety tests | M1 acceptance and local PowerShell/Pester verification complete |
+| M2 — Reporting & Observability | In progress; CLI integration pending | Reports and run history are useful, inspectable, and safe | Stable report contract, HTML reports, JSON/HTML history, retention, structured local logs, redaction and output security | Integrated Scan/Sync output pipeline, output failure handling, and acceptance checks pass on supported PowerShell |
+| M3 — Workflow & Usability | Planned | Common repository workflows require less manual effort | Selective repository operations, clearer configuration/setup validation, optional VS Code actions, CLI usability | Workflow acceptance criteria pass without weakening M1 safety boundaries |
+| M4 — Release & Hardening | Planned | GWM is ready for a tagged v1.0 release | PowerShell compatibility, scale/performance checks, CI, security review, documentation, release packaging | Release gate in the specification and test plan passes |
+
+## M2 implementation snapshot
+
+Implemented and locally verified in the current feature branch:
+- M2-A shared versioned report envelope and contract tests.
+- M2-B standalone self-contained HTML renderer and renderer unit tests.
+- M2-C output-path resolution, immutable history artifacts, atomic latest-artifact helper, and history retention.
+- M2-D structured NDJSON logging, redaction, disabled-logging behavior, and chronological retention.
+- M2-E1 reporting/logging configuration normalization and validation.
+
+The user-reported full-suite checkpoints progressed through 45, 51, 60, 67, and 72 passing tests, with zero failures at each reported checkpoint. The latest 72-test output did not include exact PowerShell/Pester versions.
+
+Not yet complete:
+- M2-E2: integrate the modules into `scripts/GWM.ps1`.
+- M2-E3: define and test exit-code precedence and end-to-end artifact failure behavior.
+- M2-E4: final docs/security/regression review and manual output checks.
+- Browser verification of generated HTML in offline conditions.
+
+The helper modules being implemented does not mean their output pipeline is available through the user-facing CLI.
 
 ## Delivery approach
 
 - Keep one authoritative integration base: `main`.
-- Use short-lived, focused feature branches and pull requests for coherent work.
+- Use focused feature branches and pull requests for coherent work.
 - Define shared contracts before splitting work that consumes them.
 - Parallelize only independent workstreams with isolated ownership and verification.
 - Keep tests on disposable local Git repositories. Never use the configured real workspace as a destructive fixture.
@@ -27,13 +46,13 @@ The delivery plan uses four product milestones. M1 is complete. M2 is the active
 
 ## M2 workstreams
 
-1. **Report contract and renderer (blocking):** define a versioned run/report envelope and render self-contained HTML from the same structured data used by JSON.
-2. **History and retention (dependent):** preserve latest report paths while adding timestamped history and bounded retention.
-3. **Operational logging (mostly independent after configuration contract):** add local structured run logs, retention, and safe diagnostics.
-4. **Security and verification (cross-cutting):** validate HTML encoding, JSON serialization, path handling, redaction, retention, and failure behavior.
-5. **Documentation and UX (dependent on contracts):** update examples, usage, and report interpretation guidance.
+1. **Report contract and renderer:** shared versioned run/report envelope and self-contained HTML renderer.
+2. **History and retention:** preserve latest report paths while adding timestamped history and bounded retention.
+3. **Operational logging:** local structured run logs, retention, and safe diagnostics.
+4. **CLI integration and failure semantics:** connect the modules, preserve repository outcomes, and define output-failure exit-code precedence.
+5. **Security, verification, and documentation:** validate HTML encoding, serialization, path handling, redaction, retention, failure behavior, and user guidance.
 
-See [M2 Plan](M2-PLAN.md) for detailed scope, dependencies, acceptance criteria, and verification.
+See [M2 Plan](M2-PLAN.md) and [M2 Execution Pack](M2-EXECUTION-PACK.md) for detailed scope, dependencies, evidence, and handoff.
 
 ## Scope discipline
 
