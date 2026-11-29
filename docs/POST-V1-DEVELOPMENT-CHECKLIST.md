@@ -59,6 +59,8 @@ This document records the approved post-v1.0 GUI direction and remaining candida
 
 **Purpose:** Deliver a small GUI that makes existing safe GWM operations easier without expanding the product's authority.
 
+**Implementation checkpoint — 2026-11-29:** Initial implementation is present on `feature/gui-mvp`: shared repository state exposes last-commit metadata and Sync eligibility; `scripts/GWM.Gui.ps1` and `Start-GWM-GUI.cmd` provide the optional WPF dashboard; the portable package allowlist and packaging tests include both GUI files; README and manual test plan describe the preview. This is implementation progress only, not verification. Run the full Windows PowerShell 5.1/Pester suite and all GUI scenarios in docs/TEST-PLAN.md before checking off the P2 acceptance items.
+
 - [ ] Workspace overview showing configured root and repository count.
 - [ ] Repository list showing branch, working-tree state, upstream/divergence, and operation outcome.
 - [ ] Explicit Scan action with clear progress and completion summary.
@@ -105,16 +107,17 @@ This document records the approved post-v1.0 GUI direction and remaining candida
 
 The following decisions were confirmed by the user on 2026-11-29:
 
-- GUI technology selection is delegated for evidence-based comparison and recommendation; no framework is selected yet.
+- WPF hosted by Windows PowerShell 5.1 is selected for the optional GUI MVP; the rationale and alternatives are recorded in docs/GUI-ARCHITECTURE-DECISION.md.
 - Distribution target: portable application first; assess an installer only if it provides a concrete benefit.
 - Primary experience: a combined dashboard and repository explorer.
 - Repository list fields: repository name, current branch, working-tree status, ahead/behind status, last commit, Sync eligibility, and attention reason.
 - Operation history: lightweight history in the MVP; avoid a complex audit subsystem.
-- Workspace selection: support switching between multiple workspaces if this fits the existing configuration model without disproportionate complexity; verify the current single-root contract before implementation.
+- Workspace selection: use the one workspace configured by the existing workspace.root setting; multi-workspace profiles are deferred because they require a new configuration contract.
 - Settings: expose only basic, validated settings.
 - Initial platform: Windows 10/11 and the currently verified Windows PowerShell 5.1 environment. Adjust to the user's actual environment and verify locally; do not claim untested support.
 - MVP completion criteria: portable launch; workspace/repository display; read-only Scan; actionable repository state; explicit confirmed Sync; clear operation/error results; CLI regression-free; required regression suite passing; docs and packaging updated.
 - Preserve the CLI as an independently usable interface over the shared core. GUI event handlers must not duplicate Git safety logic.
+- GUI must not run Scan or Sync automatically on startup. Sync remains disabled until a Scan completes and requires explicit confirmation.
 
 ## Approved sequencing
 
@@ -145,8 +148,9 @@ These are provisional estimates, not commitments or measured delivery rates. Re-
 
 | Date | Record |
 |---|---|
-| 2026-11-29 | Post-v1.0 candidate work captured as a deferred checklist. No implementation workstream has been scheduled or approved. Current focus remains DEM and Tymetry. |
+| 2026-11-29 | Post-v1.0 candidate work was first captured as a deferred checklist; no implementation was authorized at that time. |
 | 2026-11-29 | User authorized resuming GWM with GUI discovery (P1) and approved the GUI product direction, MVP fields, lightweight history, portable-first distribution, basic settings, and Windows 10/11 / Windows PowerShell 5.1 initial environment. PowerShell 7 remains deferred. Planning target is 20–26 focused hours with a 42-hour reassessment threshold. |
+| 2026-11-29 | P1 completed. WPF selected. P2 implementation started on `feature/gui-mvp`; core metadata, WPF dashboard/launcher, package allowlist, and manual GUI test plan are present. Verification remains pending because Windows PowerShell/WPF execution is unavailable in the current development environment. |
 
 ## Explicitly out of scope unless separately approved
 
@@ -167,7 +171,7 @@ When GWM work resumes:
 - [x] Select P1 only; do not start P2 until the architecture decision is documented and reviewed.
 - [ ] Review the current AI Engineering Standard and GWM instructions/policies.
 - [ ] Inspect Git state, branches, workflows, and compatibility evidence before editing.
-- [x] Continue on the existing focused branch `docs/post-v1-development-checklist`; define a separate implementation branch after P1.
+- [x] Continue implementation on focused branch `feature/gui-mvp`.
 - [ ] Prefer local verification; use hosted CI only when the change is ready and the workflow is relevant.
 - [ ] Update this checklist and related project documentation as decisions or work status change.
 
