@@ -422,7 +422,15 @@ function Get-GwmRepositoryState {
     $lastCommitResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('log', '-1', '--format=%cI%x1f%s', 'HEAD')
     $lastCommitAt = $null
     $lastCommitSubject = $null
-    if ($lastCommitResult.ExitCode -eq 0 -and $lastCommitResult.Output -match '^([^\x1f]+)\x1f(.*)
+    if ($lastCommitResult.ExitCode -eq 0) {
+        $separator = [char]31
+        $separatorIndex = $lastCommitResult.Output.IndexOf($separator)
+        if ($separatorIndex -gt 0) {
+            $lastCommitAt = $lastCommitResult.Output.Substring(0, $separatorIndex)
+            $lastCommitSubject = $lastCommitResult.Output.Substring($separatorIndex + 1)
+        }
+    }
+    $upstreamResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}')
     $statusResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('status', '--porcelain', '--untracked-files=all')
     $branch = $branchResult.Output
     $files = @()
@@ -438,7 +446,7 @@ function Get-GwmRepositoryState {
         }
     }
     $classification = Get-GwmStateClassification -Branch $branch -UpstreamAvailable ($upstreamResult.ExitCode -eq 0) -StatusLines $files -Ahead $ahead -Behind $behind
-    [pscustomobject]@{
+    $state = [pscustomobject]@{
         Name = $Repository.Name; Path = $Repository.Path; IsRepository = $true
         Branch = if ($branch) { $branch } else { $null }
         Detached = [string]::IsNullOrWhiteSpace($branch)
@@ -449,8 +457,11 @@ function Get-GwmRepositoryState {
         StatusLines = @($files); IsDirty = (@($files).Count -gt 0); Ahead = $ahead; Behind = $behind
         Classification = $classification.Status; Reason = $classification.Reason; RecommendedAction = $classification.RecommendedAction
     }
+    $eligibility = Get-GwmSyncEligibility -State $state
+    $state | Add-Member -NotePropertyName SyncEligible -NotePropertyValue ([bool]$eligibility.Eligible)
+    $state | Add-Member -NotePropertyName SyncEligibilityReason -NotePropertyValue ([string]$eligibility.Reason)
+    return $state
 }
-
 
 function New-GwmSyncResult {
     param(
