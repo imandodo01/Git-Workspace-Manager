@@ -15,6 +15,8 @@ Describe 'GWM portable package builder' {
             try {
                 $entries = @($zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
                 ($entries -contains 'GWM/Start-GWM.cmd') | Should Be $true
+                ($entries -contains 'GWM/Start-GWM-GUI.cmd') | Should Be $true
+                ($entries -contains 'GWM/scripts/GWM.Gui.ps1') | Should Be $true
                 ($entries -contains 'GWM/src/GWM.Core.psm1') | Should Be $true
                 ($entries -contains 'GWM/config/settings.example.json') | Should Be $true
                 ($entries -contains 'GWM/docs/SECURITY.md') | Should Be $true
