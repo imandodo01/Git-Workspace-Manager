@@ -114,7 +114,7 @@ $script:Timer.Add_Tick({
  if($op.ExitCode -ge 2){$msg=[string]$op.Err;if([string]::IsNullOrWhiteSpace($msg)){$msg=[string]$op.Out};[System.Windows.MessageBox]::Show($msg,'GWM operation failed')|Out-Null;$script:Scanned=$false;$sync.IsEnabled=$false;Update-History;return}
  try{
   if($op.Mode -eq 'Sync'){
-   if($null -ne $op.RefreshExit -and $op.RefreshExit -lt 2){Show-Report 'Scan';$status.Text='Sync completed; repository state refreshed.'}
+   if($null -ne $op.RefreshExit -and $op.RefreshExit -lt 2){Show-Report 'Sync';Show-Report 'Scan';$status.Text='Sync completed; repository state refreshed.'}
    else{Show-Report 'Sync';$script:Scanned=$false;$sync.IsEnabled=$false;$status.Text='Sync completed; follow-up Scan failed. Run Scan before another Sync.';if($op.RefreshErr){[System.Windows.MessageBox]::Show([string]$op.RefreshErr,'Follow-up Scan failed')|Out-Null}}
   }else{Show-Report 'Scan'}
   $footer.Text=if($op.ExitCode -eq 1){'Completed with repositories requiring attention.'}else{'Operation completed.'}
