@@ -123,7 +123,8 @@ $script:Timer.Add_Tick({
    if($null -ne $op.RefreshExit -and $op.RefreshExit -lt 2){Show-Report 'Sync';Show-Report 'Scan';$status.Text='Sync completed; repository state refreshed.'}
    else{Show-Report 'Sync';$script:Scanned=$false;$sync.IsEnabled=$false;$status.Text='Sync completed; follow-up Scan failed. Run Scan before another Sync.';if($op.RefreshErr){[System.Windows.MessageBox]::Show([string]$op.RefreshErr,'Follow-up Scan failed')|Out-Null}}
   }else{Show-Report 'Scan'}
-  $footer.Text=if($op.ExitCode -eq 1){'Completed with repositories requiring attention.'}else{'Operation completed.'}
+  $displayExitCode=if($op.Mode -eq 'Sync' -and $null -ne $op.RefreshExit){$op.RefreshExit}else{$op.ExitCode}
+  $footer.Text=if($displayExitCode -eq 1){'Completed with repositories requiring attention.'}else{'Operation completed.'}
  }catch{[System.Windows.MessageBox]::Show($_.Exception.Message,'Unable to load report')|Out-Null;$status.Text='Report unavailable'}
 })
 $scan.Add_Click({Start-Operation 'Scan'});$sync.Add_Click({Start-Operation 'Sync'})
