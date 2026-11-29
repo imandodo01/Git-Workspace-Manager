@@ -55,3 +55,8 @@
 | 2026-11-28 | Final M4 closeout | Updated to 100/100 Pester tests, 4/4 packaging tests, package smoke-test result, exact tested branch SHA, and remaining PowerShell 7 limitation |
 | 2026-11-28 | Initial CI validation | Added PR #11 workflow; both hosted Windows PowerShell 5.1 runs passed 100/100 tests. Workflow merged to `main`. |
 | 2026-11-28 | CI runtime maintenance | PR #12 upgraded `actions/checkout` from `v4` to `v7` (Node.js 24 runtime); hosted run #46161521916 passed 100/100 tests, 0 skipped. |
+
+
+## Optional GUI preview
+
+The post-v1.0 WPF GUI is implemented as a development preview on the `feature/gui-mvp` branch. It is intended for Windows 10/11 with Windows PowerShell 5.1 and WPF/.NET Framework components available. This is a target environment, not yet verified GUI support: startup, rendering, process invocation, operation behavior, and portable-package smoke tests remain pending local Windows execution. The published v1.0.0 release remains CLI-only.
