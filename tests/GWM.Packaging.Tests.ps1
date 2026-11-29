@@ -81,4 +81,16 @@ Describe 'GWM portable package builder' {
             if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
         }
     }
+    It 'keeps the optional GUI on an STA launcher and delegates Git work to the CLI' {
+        $projectRoot = Join-Path $PSScriptRoot '..'
+        $launcherPath = Join-Path $projectRoot 'Start-GWM-GUI.cmd'
+        $guiPath = Join-Path $projectRoot 'scripts/GWM.Gui.ps1'
+        $launcher = [System.IO.File]::ReadAllText($launcherPath, [System.Text.Encoding]::ASCII)
+        $gui = [System.IO.File]::ReadAllText($guiPath, [System.Text.Encoding]::UTF8)
+
+        $launcher | Should Match '(?is)powershell\.exe.*-STA.*GWM\.Gui\.ps1'
+        $gui | Should Match 'scripts\\GWM\.ps1'
+        $gui | Should Not Match '(?im)^\s*&?\s*git(\.exe)?\s+-C\b'
+    }
+
 }
