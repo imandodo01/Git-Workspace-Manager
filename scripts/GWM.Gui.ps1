@@ -41,7 +41,8 @@ $workspace=$window.FindName('Workspace');$total=$window.FindName('Total');$upToD
 $scan=$window.FindName('Scan');$sync=$window.FindName('Sync');$settings=$window.FindName('SettingsButton');$reportButton=$window.FindName('ReportButton');$repos=$window.FindName('Repos');$history=$window.FindName('History');$openHistory=$window.FindName('OpenHistory');$status=$window.FindName('Status');$footer=$window.FindName('Footer')
 $workspace.Text=$script:Config.WorkspaceRoot;$repos.ItemsSource=New-Object 'System.Collections.ObjectModel.ObservableCollection[object]'
 function Get-ReportPath {
- param([string]$Mode,[string]$Extension='json')Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory ("latest-{0}.{1}" -f $Mode.ToLowerInvariant(),$Extension))}
+ param([string]$Mode,[string]$Extension='json')
+ Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory ("latest-{0}.{1}" -f $Mode.ToLowerInvariant(),$Extension))}
 function Update-History{
  $history.Items.Clear();if(-not $script:Config.Reporting.KeepHistory){return}
  $dir=Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory 'history')
