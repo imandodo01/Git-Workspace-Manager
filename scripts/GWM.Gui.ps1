@@ -40,19 +40,22 @@ try{$reader=New-Object System.Xml.XmlNodeReader ([xml]$xaml);$window=[Windows.Ma
 $workspace=$window.FindName('Workspace');$total=$window.FindName('Total');$upToDate=$window.FindName('UpToDate');$attention=$window.FindName('Attention');$failed=$window.FindName('Failed')
 $scan=$window.FindName('Scan');$sync=$window.FindName('Sync');$settings=$window.FindName('SettingsButton');$reportButton=$window.FindName('ReportButton');$repos=$window.FindName('Repos');$history=$window.FindName('History');$openHistory=$window.FindName('OpenHistory');$status=$window.FindName('Status');$footer=$window.FindName('Footer')
 $workspace.Text=$script:Config.WorkspaceRoot;$repos.ItemsSource=New-Object 'System.Collections.ObjectModel.ObservableCollection[object]'
-function Get-ReportPath([string]$Mode,[string]$Extension='json'){Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory ("latest-{0}.{1}" -f $Mode.ToLowerInvariant(),$Extension))}
+function Get-ReportPath {
+ param([string]$Mode,[string]$Extension='json')Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory ("latest-{0}.{1}" -f $Mode.ToLowerInvariant(),$Extension))}
 function Update-History{
  $history.Items.Clear();if(-not $script:Config.Reporting.KeepHistory){return}
  $dir=Join-Path $script:Root (Join-Path $script:Config.Reporting.OutputDirectory 'history')
  if([IO.Directory]::Exists($dir)){foreach($item in @(Get-ChildItem -LiteralPath $dir -File -Filter 'gwm-*.json'|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 8)){[void]$history.Items.Add($item.Name)}}
  $openHistory.IsEnabled=$history.Items.Count -gt 0 -and $null -eq $script:Job
 }
-function Set-Busy([bool]$Busy,[string]$Message){
+function Set-Busy {
+ param([bool]$Busy,[string]$Message)
  $scan.IsEnabled=-not $Busy;$sync.IsEnabled=(-not $Busy)-and $script:Scanned;$settings.IsEnabled=-not $Busy
  $reportButton.IsEnabled=(-not $Busy)-and [IO.File]::Exists((Get-ReportPath $script:ReportMode 'html'))
  $openHistory.IsEnabled=(-not $Busy)-and $history.Items.Count -gt 0;$status.Text=$Message;$footer.Text=$Message
 }
-function Show-Report([string]$Mode){
+function Show-Report {
+ param([string]$Mode)
  $path=Get-ReportPath $Mode
  if(-not [IO.File]::Exists($path)){throw "Expected report not found: $path"}
  $r=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($path,[Text.Encoding]::UTF8)) -ErrorAction Stop
@@ -73,7 +76,8 @@ function Show-Report([string]$Mode){
  $script:Scanned=$Mode -eq 'Scan';$script:ReportMode=$Mode;$sync.IsEnabled=$script:Scanned -and $null -eq $script:Job
  $reportButton.IsEnabled=[IO.File]::Exists((Get-ReportPath $Mode 'html'));$status.Text=("$Mode completed at "+$r.GeneratedAt);Update-History
 }
-function Start-Operation([string]$Mode){
+function Start-Operation {
+ param([string]$Mode)
  if($null -ne $script:Job){return}
  if($Mode -eq 'Sync'){
   if(-not $script:Scanned){[System.Windows.MessageBox]::Show('Run Scan first and review the current repository state.','Scan required')|Out-Null;return}
@@ -85,10 +89,11 @@ function Start-Operation([string]$Mode){
  $root=$script:Root
  $script:Job=Start-Job -ArgumentList $root,$Mode -ScriptBlock {
   param($Root,$Operation)
-  function Invoke-Child([string]$Project,[string]$RunMode){
+  function Invoke-Child {
+   param([string]$Project,[string]$RunMode)
    $entry=Join-Path $Project 'scripts\GWM.ps1';$exe=Join-Path $PSHOME 'powershell.exe';$token=[guid]::NewGuid().ToString('N')
    $out=Join-Path $env:TEMP ('gwm-gui-'+$token+'.out');$err=Join-Path $env:TEMP ('gwm-gui-'+$token+'.err')
-   $command="[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding(`$false); & '"+$entry.Replace("'","''")+"' -ProjectRoot '"+$Project.Replace("'","''")+"' -Mode '"+$RunMode+"'; exit `$LASTEXITCODE"
+   $command="[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding -ArgumentList `$false; & '"+$entry.Replace("'","''")+"' -ProjectRoot '"+$Project.Replace("'","''")+"' -Mode '"+$RunMode+"'; exit `$LASTEXITCODE"
    $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
    try{
     $p=Start-Process -FilePath $exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$encoded) -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
