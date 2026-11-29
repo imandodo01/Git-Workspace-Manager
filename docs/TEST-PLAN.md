@@ -190,6 +190,8 @@ The default run measures 10, 50, and 100 local repositories. It creates isolated
 
 ## 8. Optional WPF GUI verification — pending local Windows execution
 
+Automated report-lifecycle contract coverage is in `tests/GWM.GuiReports.Tests.ps1`. It checks fresh versus stale report identity, schema, mode, workspace, timestamp, and count consistency. These helper tests do not replace WPF process-lifecycle or manual Windows verification.
+
 The optional GUI is hosted by Windows PowerShell 5.1 and launched through `Start-GWM-GUI.cmd`. The following scenarios require manual verification on Windows; static inspection and CLI tests do not establish WPF runtime correctness.
 
 1. Launch from a clean extracted portable package with a valid `config/settings.json`; verify the window opens in STA without running Scan or Sync automatically.

@@ -15,12 +15,14 @@ $script:GwmGuiJob = $null
 $script:GwmGuiLastScanAvailable = $false
 $script:GwmGuiLastReportMode = 'Scan'
 $script:GwmGuiLastSyncResults = @{}
+$script:GwmGuiOperationContext = $null
 
 try {
     Add-Type -AssemblyName PresentationFramework
     Add-Type -AssemblyName PresentationCore
     Add-Type -AssemblyName WindowsBase
     Import-Module -Name (Join-Path $PSScriptRoot '..\src\GWM.Core.psm1') -Force -ErrorAction Stop
+    Import-Module -Name (Join-Path $PSScriptRoot '..\src\GWM.GuiReports.psm1') -Force -ErrorAction Stop
     $script:GwmGuiConfiguration = Get-GwmConfiguration -ProjectRoot $script:GwmGuiRoot
 }
 catch {
@@ -252,19 +254,13 @@ function Set-GwmGuiBusy {
 
 function Show-GwmGuiReport {
     param(
-        [ValidateSet('Scan', 'Sync')][string]$Mode
+        [ValidateSet('Scan', 'Sync')][string]$Mode,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartedAt,
+        [Parameter(Mandatory = $true)]$PreviousSnapshot
     )
 
     $reportPath = Get-GwmGuiReportPath -Mode $Mode
-    if (-not [System.IO.File]::Exists($reportPath)) {
-        throw "Expected report not found: $reportPath"
-    }
-
-    $json = [System.IO.File]::ReadAllText($reportPath, [System.Text.Encoding]::UTF8)
-    $report = ConvertFrom-Json -InputObject $json -ErrorAction Stop
-    if ($report.Mode -ne $Mode -or $report.WorkspaceRoot -ne $script:GwmGuiConfiguration.WorkspaceRoot) {
-        throw 'Report mode or workspace does not match the current configuration.'
-    }
+    $report = Read-GwmGuiOperationReport -Path $reportPath -Mode $Mode -WorkspaceRoot $script:GwmGuiConfiguration.WorkspaceRoot -StartedAt $StartedAt -PreviousSnapshot $PreviousSnapshot
 
     if ($Mode -eq 'Sync') {
         $script:GwmGuiLastSyncResults = @{}
@@ -353,6 +349,30 @@ function Start-GwmGuiOperation {
         if ($answer -ne [System.Windows.MessageBoxResult]::Yes) {
             return
         }
+    }
+
+    try {
+        $startedAt = [DateTimeOffset]::Now
+        $reportSnapshot = Get-GwmGuiReportSnapshot -Path (Get-GwmGuiReportPath -Mode $Mode)
+        $refreshSnapshot = if ($Mode -eq 'Sync') {
+            Get-GwmGuiReportSnapshot -Path (Get-GwmGuiReportPath -Mode 'Scan')
+        }
+        else {
+            $null
+        }
+        $script:GwmGuiOperationContext = [pscustomobject]@{
+            Mode = $Mode
+            StartedAt = $startedAt
+            ReportSnapshot = $reportSnapshot
+            RefreshSnapshot = $refreshSnapshot
+        }
+    }
+    catch {
+        [System.Windows.MessageBox]::Show(
+            ("Unable to establish report baseline: {0}" -f $_.Exception.Message),
+            'Unable to start operation'
+        ) | Out-Null
+        return
     }
 
     $script:GwmGuiLastScanAvailable = $false
@@ -461,6 +481,7 @@ $script:GwmGuiTimer.Add_Tick({
     Set-GwmGuiBusy -Busy $false -Message 'Ready'
 
     if ($results.Count -eq 0) {
+        $script:GwmGuiOperationContext = $null
         [System.Windows.MessageBox]::Show(
             'The operation ended without a result. Run the CLI for diagnostics.',
             'GWM operation'
@@ -469,25 +490,29 @@ $script:GwmGuiTimer.Add_Tick({
     }
 
     $operation = $results[0]
-    $operationReportPath = Get-GwmGuiReportPath -Mode $operation.Mode
+    $operationContext = $script:GwmGuiOperationContext
+    $script:GwmGuiOperationContext = $null
+    if ($null -eq $operationContext -or $operationContext.Mode -ne $operation.Mode) {
+        [System.Windows.MessageBox]::Show(
+            'The operation context is missing or does not match the completed operation. Run Scan again.',
+            'GWM operation'
+        ) | Out-Null
+        return
+    }
+
     if ($operation.ExitCode -ge 2) {
-        if ([System.IO.File]::Exists($operationReportPath)) {
-            try {
-                Show-GwmGuiReport -Mode $operation.Mode
-                $script:GwmGuiLastScanAvailable = $false
-                $syncButton.IsEnabled = $false
-            }
-            catch {
-                [System.Windows.MessageBox]::Show($_.Exception.Message, 'Unable to load report') | Out-Null
-            }
+        try {
+            Show-GwmGuiReport -Mode $operation.Mode -StartedAt $operationContext.StartedAt -PreviousSnapshot $operationContext.ReportSnapshot
+            $script:GwmGuiLastScanAvailable = $false
+            $syncButton.IsEnabled = $false
         }
-        else {
-            $message = [string]$operation.StandardError
-            if ([string]::IsNullOrWhiteSpace($message)) {
-                $message = [string]$operation.StandardOutput
+        catch {
+            $message = [string]$_.Exception.Message
+            if (-not [string]::IsNullOrWhiteSpace([string]$operation.StandardError)) {
+                $message += [Environment]::NewLine + [string]$operation.StandardError
             }
-            if ([string]::IsNullOrWhiteSpace($message)) {
-                $message = 'The CLI returned exit code 2. Check the CLI output and configuration.'
+            elseif (-not [string]::IsNullOrWhiteSpace([string]$operation.StandardOutput)) {
+                $message += [Environment]::NewLine + [string]$operation.StandardOutput
             }
             [System.Windows.MessageBox]::Show($message, 'GWM operation failed') | Out-Null
         }
@@ -498,12 +523,12 @@ $script:GwmGuiTimer.Add_Tick({
     try {
         if ($operation.Mode -eq 'Sync') {
             if ($null -ne $operation.RefreshExitCode -and $operation.RefreshExitCode -lt 2) {
-                Show-GwmGuiReport -Mode 'Sync'
-                Show-GwmGuiReport -Mode 'Scan'
+                Show-GwmGuiReport -Mode 'Sync' -StartedAt $operationContext.StartedAt -PreviousSnapshot $operationContext.ReportSnapshot
+                Show-GwmGuiReport -Mode 'Scan' -StartedAt $operationContext.StartedAt -PreviousSnapshot $operationContext.RefreshSnapshot
                 $statusText.Text = 'Sync completed; repository state refreshed.'
             }
             else {
-                Show-GwmGuiReport -Mode 'Sync'
+                Show-GwmGuiReport -Mode 'Sync' -StartedAt $operationContext.StartedAt -PreviousSnapshot $operationContext.ReportSnapshot
                 $script:GwmGuiLastScanAvailable = $false
                 $syncButton.IsEnabled = $false
                 $statusText.Text = 'Sync completed; follow-up Scan failed. Run Scan before another Sync.'
@@ -516,7 +541,7 @@ $script:GwmGuiTimer.Add_Tick({
             }
         }
         else {
-            Show-GwmGuiReport -Mode 'Scan'
+            Show-GwmGuiReport -Mode 'Scan' -StartedAt $operationContext.StartedAt -PreviousSnapshot $operationContext.ReportSnapshot
         }
 
         $displayExitCode = if ($operation.Mode -eq 'Sync' -and $null -ne $operation.RefreshExitCode) {

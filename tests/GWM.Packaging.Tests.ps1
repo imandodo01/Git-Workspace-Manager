@@ -18,6 +18,7 @@ Describe 'GWM portable package builder' {
                 ($entries -contains 'GWM/Start-GWM-GUI.cmd') | Should Be $true
                 ($entries -contains 'GWM/scripts/GWM.Gui.ps1') | Should Be $true
                 ($entries -contains 'GWM/src/GWM.Core.psm1') | Should Be $true
+                ($entries -contains 'GWM/src/GWM.GuiReports.psm1') | Should Be $true
                 ($entries -contains 'GWM/config/settings.example.json') | Should Be $true
                 ($entries -contains 'GWM/docs/SECURITY.md') | Should Be $true
                 (@($entries | Where-Object { $_ -match '(^|/)(tests|logs|reports|dist)/' }).Count) | Should Be 0

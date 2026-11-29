@@ -31,6 +31,7 @@ $packageFiles = @(
     'scripts/GWM.ps1',
     'scripts/GWM.Gui.ps1',
     'src/GWM.Core.psm1',
+    'src/GWM.GuiReports.psm1',
     'src/GWM.Reporting.psm1',
     'src/GWM.History.psm1',
     'src/GWM.Logging.psm1',
