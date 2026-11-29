@@ -108,6 +108,14 @@ Errors are isolated per repository wherever safe. Invalid global configuration s
 - Runtime outputs remain inside the GWM directory by default.
 - No machine identity or account identifier is required.
 
-## 6. Future extension points
+## 6. Optional GUI boundary (approved post-v1.0 direction)
 
-Potential future additions include additional report formats, configurable remote policies, and DevEnv Manager integration. These are not implementation requirements for the initial release. Keep current module boundaries sufficient but do not build speculative extension infrastructure.
+The approved GUI is an optional WPF presentation layer hosted by Windows PowerShell 5.1. It is launched separately and invokes the existing CLI entry point in a child process for Scan and Sync. The CLI remains the sole owner of repository discovery, Git inspection, Sync eligibility, fast-forward execution, report generation, and exit-code semantics.
+
+The GUI consumes the normalized JSON report and process output to display workspace and repository state. It must not issue Git commands independently, reproduce safety decisions, or become a prerequisite for CLI use. Sync requires explicit user confirmation in the GUI before the child process is started.
+
+The first version uses the single workspace configured in the existing settings file. Multi-workspace profiles, a separate runtime, a web/Electron shell, and speculative plugin infrastructure are not part of the MVP. See [GUI Architecture Decision](GUI-ARCHITECTURE-DECISION.md).
+
+## 7. Future extension points
+
+Potential future additions include additional report formats, configurable remote policies, and DevEnv Manager integration. These are not current implementation requirements. Keep current module boundaries sufficient but do not build speculative extension infrastructure.
