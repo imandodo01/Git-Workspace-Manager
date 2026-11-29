@@ -88,7 +88,7 @@ function Start-Operation([string]$Mode){
   function Invoke-Child([string]$Project,[string]$RunMode){
    $entry=Join-Path $Project 'scripts\GWM.ps1';$exe=Join-Path $PSHOME 'powershell.exe';$token=[guid]::NewGuid().ToString('N')
    $out=Join-Path $env:TEMP ('gwm-gui-'+$token+'.out');$err=Join-Path $env:TEMP ('gwm-gui-'+$token+'.err')
-   $command="& '"+$entry.Replace("'","''")+"' -ProjectRoot '"+$Project.Replace("'","''")+"' -Mode '"+$RunMode+"'; exit $LASTEXITCODE"
+   $command="[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding(`$false); & '"+$entry.Replace("'","''")+"' -ProjectRoot '"+$Project.Replace("'","''")+"' -Mode '"+$RunMode+"'; exit `$LASTEXITCODE"
    $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
    try{
     $p=Start-Process -FilePath $exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$encoded) -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
