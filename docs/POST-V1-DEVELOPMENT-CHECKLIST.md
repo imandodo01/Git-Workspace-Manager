@@ -1,11 +1,11 @@
 # Post-v1.0 Development Checklist
 
-> **Status:** Deferred — planning record only  
+> **Status:** Active — P1 discovery and GUI planning authorized  
 > **Created:** 2026-11-29  
 > **Current product baseline:** GWM v1.0.0  
 > **Scheduling:** Not scheduled. This checklist does not authorize or commit implementation work.
 
-This document preserves candidate work for a future GWM development cycle. The current focus remains DevEnv Manager (DEM) and Tymetry; GWM can remain on its stable v1.0.0 baseline until capacity is available.
+This document records the approved post-v1.0 GUI direction and remaining candidate work. The user has authorized resuming GWM with P1 discovery and architecture first. Implementation must remain bounded and must not weaken the stable v1.0.0 safety baseline.
 
 ## Product guardrails
 
@@ -19,7 +19,9 @@ This document preserves candidate work for a future GWM development cycle. The c
 
 ## Candidate workstreams
 
-### P0 — PowerShell 7 compatibility
+### P0 — PowerShell 7 compatibility (Deferred)
+
+**Status:** Deferred by explicit planning decision on 2026-11-29. Windows PowerShell 5.1 remains the verified runtime baseline; do not expand the runtime matrix during the GUI MVP unless a concrete dependency requires it.
 
 **Purpose:** Expand runtime compatibility without regressing the currently verified Windows PowerShell 5.1 experience.
 
@@ -99,15 +101,52 @@ This document preserves candidate work for a future GWM development cycle. The c
 
 **Exit criteria:** The release candidate is reproducible, documented, tested on the declared support matrix, and retains all safety guarantees.
 
-## Suggested sequencing
+## Approved direction and confirmed decisions
 
-1. Start with **P0 PowerShell 7 compatibility** because it is a bounded runtime-validation effort and can improve confidence in the existing core.
-2. Run **P1 GUI discovery and architecture** as a separate decision activity; do not assume a GUI framework or start implementation before the design gate.
-3. Proceed to **P2 GUI MVP** only after P1 is approved.
-4. Pull items from **P3** only when actual usage justifies them.
-5. Apply **P4** proportionately to each implementation/release batch rather than treating every item as a mandatory standalone project.
+The following decisions were confirmed by the user on 2026-11-29:
 
-This is a suggested dependency order, not a scheduled commitment.
+- GUI technology selection is delegated for evidence-based comparison and recommendation; no framework is selected yet.
+- Distribution target: portable application first; assess an installer only if it provides a concrete benefit.
+- Primary experience: a combined dashboard and repository explorer.
+- Repository list fields: repository name, current branch, working-tree status, ahead/behind status, last commit, Sync eligibility, and attention reason.
+- Operation history: lightweight history in the MVP; avoid a complex audit subsystem.
+- Workspace selection: support switching between multiple workspaces if this fits the existing configuration model without disproportionate complexity; verify the current single-root contract before implementation.
+- Settings: expose only basic, validated settings.
+- Initial platform: Windows 10/11 and the currently verified Windows PowerShell 5.1 environment. Adjust to the user's actual environment and verify locally; do not claim untested support.
+- MVP completion criteria: portable launch; workspace/repository display; read-only Scan; actionable repository state; explicit confirmed Sync; clear operation/error results; CLI regression-free; required regression suite passing; docs and packaging updated.
+- Preserve the CLI as an independently usable interface over the shared core. GUI event handlers must not duplicate Git safety logic.
+
+## Approved sequencing
+
+1. **P1 — GUI discovery and architecture:** compare at most two viable Windows GUI approaches, inspect the existing core and process boundaries, choose the smallest maintainable design, and record the decision before implementation.
+2. **P2 — GUI MVP:** implement only the agreed dashboard/repository explorer and safe Scan/Sync workflow.
+3. **P4 — Reliability, maintenance, and release readiness:** verify the integrated GUI/CLI behavior, packaging, privacy, and supported environment.
+4. **P3 — UX improvements:** include only improvements justified by actual use; keep this deliberately narrow.
+5. **P0 — PowerShell 7 compatibility:** deferred; reconsider only when there is a concrete need and capacity.
+
+P1 and the GUI direction are authorized. This does not authorize speculative features or changes to the safety model.
+
+## Effort estimate and control
+
+Planning estimate for the approved GUI scope, excluding P0:
+
+| Workstream | Target focused effort |
+|---|---:|
+| P1 — Discovery and architecture | 2 hours |
+| P2 — GUI MVP | 12–16 hours |
+| P4 — Reliability and packaging | 4–5 hours |
+| P3 — Essential UX improvements | 2–3 hours |
+| **Target total** | **20–26 focused hours** |
+| **Planning reserve / escalation threshold** | **42 focused hours** |
+
+These are provisional estimates, not commitments or measured delivery rates. Re-estimate after P1 and the first working GUI prototype. Do not spend the reserve merely because it exists; if the work approaches 42 hours, reassess scope and technical approach before extending it. Track focused effort separately from elapsed calendar time.
+
+## Decision log
+
+| Date | Record |
+|---|---|
+| 2026-11-29 | Post-v1.0 candidate work captured as a deferred checklist. No implementation workstream has been scheduled or approved. Current focus remains DEM and Tymetry. |
+| 2026-11-29 | User authorized resuming GWM with GUI discovery (P1) and approved the GUI product direction, MVP fields, lightweight history, portable-first distribution, basic settings, and Windows 10/11 / Windows PowerShell 5.1 initial environment. PowerShell 7 remains deferred. Planning target is 20–26 focused hours with a 42-hour reassessment threshold. |
 
 ## Explicitly out of scope unless separately approved
 
