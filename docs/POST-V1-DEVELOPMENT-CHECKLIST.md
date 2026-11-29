@@ -1,11 +1,11 @@
 # Post-v1.0 Development Checklist
 
-> **Status:** Active — P1 discovery and GUI planning authorized  
+> **Status:** Active — P1 complete; P2 GUI MVP in progress  
 > **Created:** 2026-11-29  
 > **Current product baseline:** GWM v1.0.0  
-> **Scheduling:** P1 is authorized. P2 and later work remain gated by P1 findings and their acceptance criteria.
+> **Scheduling:** P1 is complete. P2 GUI MVP is authorized within the approved architecture and acceptance criteria; P3/P4 remain proportionate follow-up work.
 
-This document records the approved post-v1.0 GUI direction and remaining candidate work. The user has authorized resuming GWM with P1 discovery and architecture first. Implementation must remain bounded and must not weaken the stable v1.0.0 safety baseline.
+This document records the approved post-v1.0 GUI direction and remaining candidate work. The user authorized resuming GWM; P1 discovery and architecture are complete, and P2 GUI MVP implementation is now authorized. Implementation must remain bounded and must not weaken the stable v1.0.0 safety baseline.
 
 ## Product guardrails
 
@@ -124,7 +124,7 @@ The following decisions were confirmed by the user on 2026-11-29:
 4. **P3 — UX improvements:** include only improvements justified by actual use; keep this deliberately narrow.
 5. **P0 — PowerShell 7 compatibility:** deferred; reconsider only when there is a concrete need and capacity.
 
-P1 and the GUI direction are authorized. This does not authorize speculative features or changes to the safety model.
+P1 is complete and P2 is authorized. This does not authorize speculative features or changes to the safety model.
 
 ## Effort estimate and control
 
