@@ -59,7 +59,7 @@ This document records the approved post-v1.0 GUI direction and remaining candida
 
 **Purpose:** Deliver a small GUI that makes existing safe GWM operations easier without expanding the product's authority.
 
-**Implementation checkpoint — 2026-11-29:** Initial implementation is present on `feature/gui-mvp`: shared repository state exposes last-commit metadata and Sync eligibility; `scripts/GWM.Gui.ps1` and `Start-GWM-GUI.cmd` provide the optional WPF dashboard; the portable package allowlist and packaging tests include both GUI files; README and manual test plan describe the preview. This is implementation progress only, not verification. Run the full Windows PowerShell 5.1/Pester suite and all GUI scenarios in docs/TEST-PLAN.md before checking off the P2 acceptance items.
+**Implementation checkpoint — 2026-11-29:** Initial implementation is present on `feature/gui-mvp`: shared repository state exposes last-commit metadata and Sync eligibility; `scripts/GWM.Gui.ps1` and `Start-GWM-GUI.cmd` provide the optional WPF dashboard; the portable package allowlist and packaging tests include both GUI files; README and manual test plan describe the preview. This is implementation progress only, not verification. Implementation snapshot before this checklist update: `05165f032aeeee5214bca7ae6a1c2d278a31f406`. Run the full Windows PowerShell 5.1/Pester suite and all GUI scenarios in docs/TEST-PLAN.md before checking off the P2 acceptance items.
 
 - [ ] Workspace overview showing configured root and repository count.
 - [ ] Repository list showing branch, working-tree state, upstream/divergence, and operation outcome.
