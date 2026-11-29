@@ -3,7 +3,7 @@
 > **Status:** Active — P1 discovery and GUI planning authorized  
 > **Created:** 2026-11-29  
 > **Current product baseline:** GWM v1.0.0  
-> **Scheduling:** Not scheduled. This checklist does not authorize or commit implementation work.
+> **Scheduling:** P1 is authorized. P2 and later work remain gated by P1 findings and their acceptance criteria.
 
 This document records the approved post-v1.0 GUI direction and remaining candidate work. The user has authorized resuming GWM with P1 discovery and architecture first. Implementation must remain bounded and must not weaken the stable v1.0.0 safety baseline.
 
@@ -163,16 +163,11 @@ These are provisional estimates, not commitments or measured delivery rates. Re-
 When GWM work resumes:
 
 - [ ] Re-read this checklist and reconcile it with the current repository state.
-- [ ] Review current DEM/Tymetry capacity and confirm GWM is ready to resume.
-- [ ] Select one workstream and define its scope; do not start all workstreams together.
+- [x] User confirmed GWM may resume for P1 discovery; keep scope bounded alongside DEM/Tymetry priorities.
+- [x] Select P1 only; do not start P2 until the architecture decision is documented and reviewed.
 - [ ] Review the current AI Engineering Standard and GWM instructions/policies.
 - [ ] Inspect Git state, branches, workflows, and compatibility evidence before editing.
-- [ ] Create a focused branch and define acceptance criteria.
+- [x] Continue on the existing focused branch `docs/post-v1-development-checklist`; define a separate implementation branch after P1.
 - [ ] Prefer local verification; use hosted CI only when the change is ready and the workflow is relevant.
 - [ ] Update this checklist and related project documentation as decisions or work status change.
 
-## Decision log
-
-| Date | Record |
-|---|---|
-| 2026-11-29 | Post-v1.0 candidate work captured as a deferred checklist. No implementation workstream has been scheduled or approved. Current focus remains DEM and Tymetry. |
