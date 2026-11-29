@@ -24,10 +24,12 @@ $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 # output, agent instructions, and development-only documents are not shipped.
 $packageFiles = @(
     'Start-GWM.cmd',
+    'Start-GWM-GUI.cmd',
     'README.md',
     'CHANGELOG.md',
     'LICENSE',
     'scripts/GWM.ps1',
+    'scripts/GWM.Gui.ps1',
     'src/GWM.Core.psm1',
     'src/GWM.Reporting.psm1',
     'src/GWM.History.psm1',
