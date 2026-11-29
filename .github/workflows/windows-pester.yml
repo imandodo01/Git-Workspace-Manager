@@ -10,6 +10,7 @@ on:
       - '**.psd1'
       - 'tests/**'
       - 'Start-GWM.cmd'
+      - 'Start-GWM-GUI.cmd'
       - '.github/workflows/windows-pester.yml'
 
 permissions:
