@@ -419,6 +419,252 @@ function Get-GwmRepositoryState {
 
     $branchResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('branch', '--show-current')
     $headResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', 'HEAD')
+    $lastCommitResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('log', '-1', '--format=%cI%x1f%s', 'HEAD')
+    $lastCommitAt = $null
+    $lastCommitSubject = $null
+    if ($lastCommitResult.ExitCode -eq 0 -and $lastCommitResult.Output -match '^([^\x1f]+)\x1f(.*)
+    $statusResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('status', '--porcelain', '--untracked-files=all')
+    $branch = $branchResult.Output
+    $files = @()
+    if (-not [string]::IsNullOrWhiteSpace($statusResult.Output)) {
+        $files = @($statusResult.Output -split '\r?\n' | Where-Object { $_ })
+    }
+    $ahead = $null
+    $behind = $null
+    if ($upstreamResult.ExitCode -eq 0) {
+        $counts = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-list', '--left-right', '--count', 'HEAD...@{u}')
+        if ($counts.ExitCode -eq 0 -and $counts.Output -match '^\s*(\d+)\s+(\d+)\s*$') {
+            $ahead = [int]$matches[1]; $behind = [int]$matches[2]
+        }
+    }
+    $classification = Get-GwmStateClassification -Branch $branch -UpstreamAvailable ($upstreamResult.ExitCode -eq 0) -StatusLines $files -Ahead $ahead -Behind $behind
+    [pscustomobject]@{
+        Name = $Repository.Name; Path = $Repository.Path; IsRepository = $true
+        Branch = if ($branch) { $branch } else { $null }
+        Detached = [string]::IsNullOrWhiteSpace($branch)
+        Upstream = if ($upstreamResult.ExitCode -eq 0) { $upstreamResult.Output } else { $null }
+        Remote = [string]$Repository.Remote
+        Head = if ($headResult.ExitCode -eq 0) { $headResult.Output } else { $null }
+        LastCommitAt = $lastCommitAt; LastCommitSubject = $lastCommitSubject
+        StatusLines = @($files); IsDirty = (@($files).Count -gt 0); Ahead = $ahead; Behind = $behind
+        Classification = $classification.Status; Reason = $classification.Reason; RecommendedAction = $classification.RecommendedAction
+    }
+}
+
+
+function New-GwmSyncResult {
+    param(
+        [string]$Status,
+        [string]$Reason,
+        [string]$RecommendedAction,
+        [AllowNull()][string]$BeforeCommit,
+        [AllowNull()][string]$AfterCommit,
+        [AllowNull()][string]$TargetCommit,
+        [AllowNull()][object]$Ahead,
+        [AllowNull()][object]$Behind,
+        [AllowNull()][object]$ExitCode
+    )
+    [pscustomobject]@{
+        SyncStatus        = $Status
+        Reason            = $Reason
+        RecommendedAction = $RecommendedAction
+        BeforeCommit      = $BeforeCommit
+        AfterCommit       = $AfterCommit
+        TargetCommit      = $TargetCommit
+        Ahead             = $Ahead
+        Behind            = $Behind
+        ExitCode          = $ExitCode
+    }
+}
+
+function Invoke-GwmFastForward {
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)]$Repository)
+
+    $beforeFetch = Get-GwmRepositoryState -Repository $Repository
+    if (-not $beforeFetch.IsRepository) {
+        return New-GwmSyncResult -Status 'FAILED' -Reason $beforeFetch.Reason -RecommendedAction 'Verify the repository path and Git working tree.' -BeforeCommit $null -AfterCommit $null -TargetCommit $null -Ahead $null -Behind $null -ExitCode 2
+    }
+
+    # A detached branch or branch without an upstream cannot be synchronized.
+    # Classify it before contacting the configured remote so a missing origin
+    # does not mask the actionable repository configuration state.
+    if ($beforeFetch.Detached -or [string]::IsNullOrWhiteSpace([string]$beforeFetch.Upstream)) {
+        $eligibility = Get-GwmSyncEligibility -State $beforeFetch
+        return New-GwmSyncResult -Status 'NEEDS_ATTENTION' -Reason $eligibility.Reason -RecommendedAction $beforeFetch.RecommendedAction -BeforeCommit $beforeFetch.Head -AfterCommit $beforeFetch.Head -TargetCommit $null -Ahead $beforeFetch.Ahead -Behind $beforeFetch.Behind -ExitCode 0
+    }
+
+    $fetch = Invoke-GwmFetch -Repository $Repository
+    if (-not $fetch.Success) {
+        return New-GwmSyncResult -Status 'FAILED' -Reason ("Fetch failed for remote '{0}': {1}" -f $fetch.Remote, $fetch.Output) -RecommendedAction 'Check remote configuration and network/authentication, then run Sync again.' -BeforeCommit $beforeFetch.Head -AfterCommit $beforeFetch.Head -TargetCommit $null -Ahead $beforeFetch.Ahead -Behind $beforeFetch.Behind -ExitCode $fetch.ExitCode
+    }
+
+    $afterFetch = Get-GwmRepositoryState -Repository $Repository
+    if (-not (Test-GwmRepositoryStateUnchanged -Before $beforeFetch -After $afterFetch)) {
+        return New-GwmSyncResult -Status 'NEEDS_ATTENTION' -Reason 'Repository state changed while fetching; no working-branch update was attempted.' -RecommendedAction 'Inspect the repository state and run Sync again when no other Git operation is active.' -BeforeCommit $beforeFetch.Head -AfterCommit $afterFetch.Head -TargetCommit $null -Ahead $afterFetch.Ahead -Behind $afterFetch.Behind -ExitCode 0
+    }
+
+    $eligibility = Get-GwmSyncEligibility -State $afterFetch
+    if (-not $eligibility.Eligible) {
+        $status = if ($afterFetch.Classification -eq 'UP_TO_DATE') { 'UP_TO_DATE' } else { 'NEEDS_ATTENTION' }
+        return New-GwmSyncResult -Status $status -Reason $eligibility.Reason -RecommendedAction $afterFetch.RecommendedAction -BeforeCommit $afterFetch.Head -AfterCommit $afterFetch.Head -TargetCommit $null -Ahead $afterFetch.Ahead -Behind $afterFetch.Behind -ExitCode 0
+    }
+
+    $remote = [string]$Repository.Remote
+    $expectedPrefix = $remote + '/'
+    if (-not $afterFetch.Upstream.StartsWith($expectedPrefix, [System.StringComparison]::Ordinal)) {
+        return New-GwmSyncResult -Status 'NEEDS_ATTENTION' -Reason ("Branch upstream '{0}' does not belong to configured remote '{1}'." -f $afterFetch.Upstream, $remote) -RecommendedAction 'Align the repository remote setting and branch upstream, then run Sync again.' -BeforeCommit $afterFetch.Head -AfterCommit $afterFetch.Head -TargetCommit $null -Ahead $afterFetch.Ahead -Behind $afterFetch.Behind -ExitCode 0
+    }
+
+    $targetResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', '--verify', ($afterFetch.Upstream + '^{commit}'))
+    if ($targetResult.ExitCode -ne 0 -or $targetResult.Output -notmatch '^[0-9a-fA-F]{40,64}$') {
+        return New-GwmSyncResult -Status 'FAILED' -Reason 'Unable to resolve the fetched upstream to a commit SHA.' -RecommendedAction 'Inspect the configured upstream and fetched remote-tracking reference.' -BeforeCommit $afterFetch.Head -AfterCommit $afterFetch.Head -TargetCommit $null -Ahead $afterFetch.Ahead -Behind $afterFetch.Behind -ExitCode $targetResult.ExitCode
+    }
+    $targetCommit = $targetResult.Output.ToLowerInvariant()
+
+    $ancestorResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('merge-base', '--is-ancestor', 'HEAD', $targetCommit)
+    if ($ancestorResult.ExitCode -ne 0) {
+        $status = if ($ancestorResult.ExitCode -eq 1) { 'NEEDS_ATTENTION' } else { 'FAILED' }
+        return New-GwmSyncResult -Status $status -Reason 'The fetched target is not confirmed as a fast-forward descendant of HEAD.' -RecommendedAction 'Review local and upstream history manually; GWM will not merge or rebase.' -BeforeCommit $afterFetch.Head -AfterCommit $afterFetch.Head -TargetCommit $targetCommit -Ahead $afterFetch.Ahead -Behind $afterFetch.Behind -ExitCode $ancestorResult.ExitCode
+    }
+
+    $beforeUpdate = Get-GwmRepositoryState -Repository $Repository
+    if (-not (Test-GwmRepositoryStateUnchanged -Before $afterFetch -After $beforeUpdate)) {
+        return New-GwmSyncResult -Status 'NEEDS_ATTENTION' -Reason 'Repository state changed immediately before update; no working-branch update was attempted.' -RecommendedAction 'Inspect the repository state and run Sync again when no other Git operation is active.' -BeforeCommit $afterFetch.Head -AfterCommit $beforeUpdate.Head -TargetCommit $targetCommit -Ahead $beforeUpdate.Ahead -Behind $beforeUpdate.Behind -ExitCode 0
+    }
+
+    $confirmedTarget = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', '--verify', ($beforeUpdate.Upstream + '^{commit}'))
+    if ($confirmedTarget.ExitCode -ne 0 -or $confirmedTarget.Output.ToLowerInvariant() -cne $targetCommit) {
+        return New-GwmSyncResult -Status 'NEEDS_ATTENTION' -Reason 'The upstream tracking reference changed after the target commit was captured.' -RecommendedAction 'Fetch and inspect the repository again before attempting an update.' -BeforeCommit $beforeUpdate.Head -AfterCommit $beforeUpdate.Head -TargetCommit $targetCommit -Ahead $beforeUpdate.Ahead -Behind $beforeUpdate.Behind -ExitCode $confirmedTarget.ExitCode
+    }
+
+    $mergeResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('merge', '--ff-only', '--no-edit', $targetCommit)
+    if ($mergeResult.ExitCode -ne 0) {
+        $afterFailure = Get-GwmRepositoryState -Repository $Repository
+        return New-GwmSyncResult -Status 'FAILED' -Reason ("Fast-forward-only update was rejected: {0}" -f $mergeResult.Output) -RecommendedAction 'Do not retry with merge or rebase. Inspect the repository manually and resolve any in-progress Git operation.' -BeforeCommit $beforeUpdate.Head -AfterCommit $afterFailure.Head -TargetCommit $targetCommit -Ahead $afterFailure.Ahead -Behind $afterFailure.Behind -ExitCode $mergeResult.ExitCode
+    }
+
+    $afterUpdate = Get-GwmRepositoryState -Repository $Repository
+    if (-not $afterUpdate.IsRepository -or $afterUpdate.Detached -or $afterUpdate.Head -cne $targetCommit -or $afterUpdate.IsDirty -or $afterUpdate.Ahead -ne 0 -or $afterUpdate.Behind -ne 0) {
+        return New-GwmSyncResult -Status 'FAILED' -Reason 'Post-update verification failed: HEAD, branch state, divergence, or working-tree cleanliness did not match the expected target.' -RecommendedAction 'Stop further synchronization and inspect the repository manually.' -BeforeCommit $beforeUpdate.Head -AfterCommit $afterUpdate.Head -TargetCommit $targetCommit -Ahead $afterUpdate.Ahead -Behind $afterUpdate.Behind -ExitCode 1
+    }
+
+    New-GwmSyncResult -Status 'UPDATED' -Reason 'Branch fast-forwarded to the fetched upstream commit and post-update verification passed.' -RecommendedAction 'No further action required.' -BeforeCommit $beforeUpdate.Head -AfterCommit $afterUpdate.Head -TargetCommit $targetCommit -Ahead $afterUpdate.Ahead -Behind $afterUpdate.Behind -ExitCode 0
+}
+
+function Invoke-GwmSyncForRepositories {
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][object[]]$Repositories)
+
+    $results = @()
+    foreach ($repository in $Repositories) {
+        try {
+            $sync = Invoke-GwmFastForward -Repository $repository
+            $results += [pscustomobject]@{
+                Name              = $repository.Name
+                Path              = $repository.Path
+                SyncStatus        = $sync.SyncStatus
+                Reason            = $sync.Reason
+                RecommendedAction = $sync.RecommendedAction
+                BeforeCommit      = $sync.BeforeCommit
+                AfterCommit       = $sync.AfterCommit
+                TargetCommit      = $sync.TargetCommit
+                Ahead             = $sync.Ahead
+                Behind            = $sync.Behind
+                ExitCode          = $sync.ExitCode
+            }
+        }
+        catch {
+            $results += [pscustomobject]@{
+                Name              = $repository.Name
+                Path              = $repository.Path
+                SyncStatus        = 'FAILED'
+                Reason            = (ConvertTo-GwmRedactedRemoteUrl -RemoteUrl $_.Exception.Message)
+                RecommendedAction = 'Inspect this repository manually; other repositories will continue independently.'
+                BeforeCommit      = $null
+                AfterCommit       = $null
+                TargetCommit      = $null
+                Ahead             = $null
+                Behind            = $null
+                ExitCode          = $null
+            }
+        }
+    }
+    return @($results)
+}
+
+
+function New-GwmRunReport {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][ValidateSet('Scan', 'Sync')][string]$Mode,
+        [Parameter(Mandatory = $true)][string]$WorkspaceRoot,
+        [AllowEmptyCollection()][object[]]$Results = @(),
+        [int]$DiscoveredRepositoryCount = -1,
+        [AllowEmptyCollection()][string[]]$SelectedRepositoryNames = @(),
+        [Parameter(Mandatory = $true)][DateTimeOffset]$StartedAt,
+        [Parameter(Mandatory = $true)][DateTimeOffset]$FinishedAt
+    )
+
+    $counts = @{
+        Updated        = 0
+        UpToDate       = 0
+        NeedsAttention = 0
+        Failed         = 0
+    }
+
+    foreach ($result in @($Results)) {
+        $status = if ($Mode -eq 'Scan') {
+            [string]$result.Classification
+        }
+        else {
+            [string]$result.SyncStatus
+        }
+
+        # Preserve each repository's original status; unknown and non-success
+        # states are conservatively counted as NeedsAttention.
+        switch ($status) {
+            'UPDATED' { $counts.Updated++ }
+            'UP_TO_DATE' { $counts.UpToDate++ }
+            'FAILED' { $counts.Failed++ }
+            default { $counts.NeedsAttention++ }
+        }
+    }
+
+    if ($DiscoveredRepositoryCount -lt 0) { $DiscoveredRepositoryCount = @($Results).Count }
+    if (@($SelectedRepositoryNames).Count -eq 0 -and @($Results).Count -gt 0) {
+        $SelectedRepositoryNames = @($Results | ForEach-Object { [string]$_.Name })
+    }
+
+    $durationMs = [int][math]::Max(0, [math]::Round(($FinishedAt - $StartedAt).TotalMilliseconds))
+
+    [pscustomobject]@{
+        SchemaVersion   = '1.0'
+        RunId           = [guid]::NewGuid().ToString('N')
+        Mode            = $Mode
+        GeneratedAt     = $FinishedAt.ToString('o')
+        DurationMs      = $durationMs
+        WorkspaceRoot   = $WorkspaceRoot
+        RepositoryCount = @($Results).Count
+        DiscoveredRepositoryCount = $DiscoveredRepositoryCount
+        SelectedRepositoryCount = @($Results).Count
+        SelectedRepositoryNames = @($SelectedRepositoryNames)
+        Summary         = [pscustomobject]@{
+            Updated        = $counts.Updated
+            UpToDate       = $counts.UpToDate
+            NeedsAttention = $counts.NeedsAttention
+            Failed         = $counts.Failed
+        }
+        Results         = @($Results)
+        OutputWarnings  = @()
+    }
+}
+
+Export-ModuleMember -Function Get-GwmConfiguration, Find-GwmRepositories, Resolve-GwmRepositorySelection, Invoke-GwmGit, Get-GwmRepositoryState, Get-GwmStateClassification, ConvertTo-GwmRedactedRemoteUrl, Get-GwmSyncEligibility, Test-GwmRepositoryStateUnchanged, Invoke-GwmFetch, Invoke-GwmFetchForRepositories, Invoke-GwmFastForward, Invoke-GwmSyncForRepositories, New-GwmRunReport
+) {
+        $lastCommitAt = $matches[1]
+        $lastCommitSubject = $matches[2]
+    }
     $upstreamResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}')
     $statusResult = Invoke-GwmGit -RepositoryPath $Repository.Path -Arguments @('status', '--porcelain', '--untracked-files=all')
     $branch = $branchResult.Output
