@@ -130,16 +130,22 @@ A status must include a reason and, where practical, a recommended action. The i
 - Local settings, repository registry, reports, and logs are not committed.
 - Integration tests use disposable repositories and verify that local commits and working-tree changes are preserved.
 
-## 10. Out of scope
+## 10. Approved post-v1.0 GUI direction
+
+A portable-first optional Windows GUI is approved for discovery and MVP implementation. The GUI uses WPF on the Windows PowerShell 5.1 baseline, invokes the existing CLI as a child process, and consumes its normalized JSON report. It must not duplicate Git operations or synchronization safety logic. The CLI remains independently usable. See [GUI Architecture Decision](GUI-ARCHITECTURE-DECISION.md) for the detailed decision and boundaries.
+
+The initial GUI supports the single workspace configured by the existing settings file. Multi-workspace profiles are deferred because they require a new configuration contract.
+
+## 11. Out of scope
 
 - Cross-platform support beyond Windows.
-- GUI desktop application.
+- Advanced GUI customization, plugin systems, and multi-workspace profiles (the approved WPF GUI MVP is specified in docs/GUI-ARCHITECTURE-DECISION.md).
 - Conflict resolution UI.
 - Cloud synchronization or remote orchestration.
 - Automatic push or commit.
 - Credential management.
 - DevEnv Manager integration in the initial release.
 
-## 11. Future consideration: DevEnv Manager
+## 12. Future consideration: DevEnv Manager
 
 GWM remains independent for the foreseeable scope. A future integration or consolidation with DevEnv Manager may be evaluated after both tools have stable boundaries and real usage. Any proposal must compare user value, coupling, maintenance cost, deployment complexity, and backward compatibility. This is a recorded possibility, not a current commitment or dependency.
