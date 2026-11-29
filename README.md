@@ -42,6 +42,10 @@ GWM reduces repetitive repository maintenance without hiding Git state or taking
 - Windows PowerShell 5.1 minimum tested runtime; PowerShell 7 compatibility remains unverified.
 - No database, background service, or mandatory external module.
 
+## Optional GUI (post-v1.0 preview)
+
+A WPF desktop interface is being developed as an optional companion to the CLI. It uses the existing GWM CLI and report contract; it does not replace the CLI or add Git operations of its own. The GUI is not part of the v1.0.0 release and is not yet verified for distribution. On a development checkout, launch it with `Start-GWM-GUI.cmd` after initializing `config/settings.json`. The first Scan is manual; Sync remains disabled until a Scan has completed and always requires confirmation. The GUI currently targets the verified Windows PowerShell 5.1 environment; its Windows desktop behavior still requires local verification.
+
 ## Quick start
 
 1. Clone the repository's `main` branch.
