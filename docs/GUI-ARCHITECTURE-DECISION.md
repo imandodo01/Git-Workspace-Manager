@@ -29,9 +29,9 @@ Use **WPF hosted by Windows PowerShell 5.1** for the first GUI.
 - Launch the GUI process in STA mode as required by WPF.
 - Keep WPF/XAML presentation code separate from GWM core logic.
 - Execute Scan and Sync through the existing CLI entry point in a child PowerShell process. Do not reimplement Git commands or Sync eligibility in UI event handlers.
-- Capture child-process stdout/stderr asynchronously for user feedback, then consume the existing normalized JSON report for repository rows, summaries, and outcomes.
+- Run the CLI in a background PowerShell job that launches a hidden child PowerShell 5.1 process; capture stdout/stderr and consume the existing normalized JSON report for repository rows, summaries, and outcomes. A successful Sync is followed by a read-only Scan to refresh the displayed state.
 - Disable duplicate Scan/Sync actions while an operation is running. Sync must show a clear pre-operation confirmation and must never be triggered by opening the GUI or refreshing the display.
-- Keep process cancellation conservative: terminating the child process must not attempt repository repair or cleanup. The UI must explain that interruption can leave the current operation incomplete and require a fresh Scan.
+- Do not expose a cancel action in the MVP. Prevent closing the window while an operation is running. If the process is externally terminated, treat its result as incomplete and require a fresh Scan before another Sync.
 - Reuse existing JSON history artifacts for lightweight recent-run history where practical.
 - Keep settings display/read access basic and validated. Do not create a second configuration format.
 
@@ -50,7 +50,7 @@ The repository list should show:
 - Sync eligibility
 - Attention reason
 
-The current core state includes branch, HEAD SHA, dirty state, upstream, ahead/behind, classification, reason, and recommended action. It does not yet expose last-commit subject/timestamp as report fields. Add those through the shared core/report model, with focused tests, rather than issuing independent Git inspection logic from the UI.
+The shared core state now exposes last-commit subject/timestamp and Sync eligibility/reason alongside branch, HEAD SHA, dirty state, upstream, ahead/behind, classification, and recommended action. The CLI report serializes these fields for the GUI. Keep all Git inspection and eligibility logic in the core.
 
 ## Packaging
 
@@ -59,6 +59,14 @@ The current core state includes branch, HEAD SHA, dirty state, upstream, ahead/b
 - Keep the current CLI launcher and package workflow intact.
 - No installer in the MVP unless a concrete distribution issue justifies it.
 - Do not claim PowerShell 7 support.
+
+## Current implementation shape
+
+- `scripts/GWM.Gui.ps1` hosts the WPF dashboard and reads only the normalized CLI report for repository data.
+- `Start-GWM-GUI.cmd` starts Windows PowerShell 5.1 with `-STA`.
+- `scripts/Build-GWM.Package.ps1` includes the optional GUI launcher and script in the portable archive allowlist.
+- The GUI does not scan automatically at startup. Scan is an explicit user action; Sync remains disabled until a Scan has completed and always requires confirmation.
+- A Sync operation refreshes the view with a subsequent read-only Scan; recent JSON history is read from the existing report history directory.
 
 ## Verification requirements
 
