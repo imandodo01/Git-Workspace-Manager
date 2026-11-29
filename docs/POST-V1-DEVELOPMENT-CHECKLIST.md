@@ -42,18 +42,18 @@ This document records the approved post-v1.0 GUI direction and remaining candida
 
 **Purpose:** Decide whether a desktop GUI solves a concrete workflow problem and establish a low-coupling design before implementation.
 
-- [ ] Gather the actual workflows that are difficult or repetitive in the CLI today.
-- [ ] Identify target users and the primary GUI use cases.
-- [ ] Compare viable Windows desktop approaches against packaging, maintenance, accessibility, startup cost, PowerShell integration, and long-term support.
-- [ ] Decide whether the GUI is an optional interface over the existing GWM core.
-- [ ] Define a stable boundary between core operations and presentation; do not move or duplicate Git safety logic into UI event handlers.
-- [ ] Define how the GUI invokes operations, receives structured results, handles cancellation, and displays errors.
-- [ ] Define UI states for busy, completed, needs-attention, failed, and partially completed multi-repository operations.
-- [ ] Define explicit confirmation requirements for Sync and any operation with side effects.
-- [ ] Record the selected approach and rejected alternatives in the decision log.
-- [ ] Reassess packaging and distribution impact before approving implementation.
+- [x] Gather the primary workflow: review multiple repositories, identify attention states, and explicitly synchronize safe fast-forward candidates.
+- [x] Confirm target user: individual Windows developer maintaining multiple repositories; primary use case is workspace overview, Scan, review, and explicit Sync.
+- [x] Compare Windows Forms, WPF, and modern .NET desktop approaches; select WPF for the Windows PowerShell 5.1 baseline and portable-first distribution.
+- [x] GUI is an optional interface; CLI remains independent.
+- [x] Boundary: WPF UI starts the existing CLI as a child process and consumes its normalized JSON report; no Git/safety logic in UI handlers.
+- [x] Invoke existing CLI in a child PowerShell process; capture stdout/stderr, read JSON report, disable duplicate operations, and treat cancellation as an interrupted run requiring a fresh Scan.
+- [x] Define busy, completed, needs-attention, failed, and partial-result states.
+- [x] Sync requires explicit confirmation; opening the GUI and Scan have no repository mutation side effects.
+- [x] Record WPF selection and alternatives in docs/GUI-ARCHITECTURE-DECISION.md.
+- [x] Portable-first launcher; Windows PowerShell 5.1 -STA; no installer or new mandatory runtime in MVP.
 
-**Exit criteria:** A documented problem statement, selected approach, architecture boundary, key UX flows, packaging implications, and explicit approval to proceed.
+**Exit criteria:** Met on 2026-11-29. P1 decision is documented in docs/GUI-ARCHITECTURE-DECISION.md; P2 GUI MVP is authorized within the confirmed scope.
 
 ### P2 — GUI minimum viable workflow
 
