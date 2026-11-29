@@ -24,7 +24,7 @@ GWM centralizes the inspection and safe-update workflow while leaving conflict r
 
 - Initial user: an individual developer maintaining repositories across Windows machines.
 - Initial platform: Windows 10/11.
-- Shell: Windows PowerShell 5.1 minimum target; PowerShell 7 compatibility desired.
+- Shell: Windows PowerShell 5.1 is the verified baseline; PowerShell 7 compatibility is deferred and unverified.
 - Git: Git for Windows, available through PATH.
 - Editor: Visual Studio Code, optional.
 
