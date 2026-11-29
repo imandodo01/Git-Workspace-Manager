@@ -24,7 +24,7 @@ try {
     $script:GwmGuiConfiguration = Get-GwmConfiguration -ProjectRoot $script:GwmGuiRoot
 }
 catch {
-    Write-Error ("GWM startup failed: {0}" -f $_.Exception.Message)
+    [Console]::Error.WriteLine(("GWM startup failed: {0}" -f $_.Exception.Message))
     exit 2
 }
 
@@ -173,7 +173,7 @@ try {
     $window = [Windows.Markup.XamlReader]::Load($reader)
 }
 catch {
-    Write-Error ("GWM window could not be created: {0}" -f $_.Exception.Message)
+    [Console]::Error.WriteLine(("GWM window could not be created: {0}" -f $_.Exception.Message))
     exit 2
 }
 
