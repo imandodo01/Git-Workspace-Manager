@@ -121,7 +121,7 @@ The following decisions were confirmed by the user on 2026-11-29:
 
 ## Approved sequencing
 
-1. **P1 — GUI discovery and architecture:** compare at most two viable Windows GUI approaches, inspect the existing core and process boundaries, choose the smallest maintainable design, and record the decision before implementation.
+1. **P1 — GUI discovery and architecture:** compare viable Windows GUI approaches, inspect the existing core and process boundaries, choose the smallest maintainable design, and record the decision before implementation.
 2. **P2 — GUI MVP:** implement only the agreed dashboard/repository explorer and safe Scan/Sync workflow.
 3. **P4 — Reliability, maintenance, and release readiness:** verify the integrated GUI/CLI behavior, packaging, privacy, and supported environment.
 4. **P3 — UX improvements:** include only improvements justified by actual use; keep this deliberately narrow.
@@ -166,12 +166,12 @@ These are provisional estimates, not commitments or measured delivery rates. Re-
 
 When GWM work resumes:
 
-- [ ] Re-read this checklist and reconcile it with the current repository state.
-- [x] User confirmed GWM may resume for P1 discovery; keep scope bounded alongside DEM/Tymetry priorities.
-- [x] Select P1 only; do not start P2 until the architecture decision is documented and reviewed.
-- [ ] Review the current AI Engineering Standard and GWM instructions/policies.
-- [ ] Inspect Git state, branches, workflows, and compatibility evidence before editing.
+- [x] Re-read this checklist and reconcile it with the current repository state.
+- [x] User authorized resuming GWM for the bounded GUI scope; P1 is complete and P2 is authorized.
+- [x] Complete P1 and authorize P2 within the documented architecture and acceptance criteria.
+- [x] Review the current AI Engineering Standard and GWM instructions/policies.
+- [x] Inspect Git state, branches, workflows, and compatibility evidence before editing.
 - [x] Continue implementation on focused branch `feature/gui-mvp`.
 - [ ] Prefer local verification; use hosted CI only when the change is ready and the workflow is relevant.
-- [ ] Update this checklist and related project documentation as decisions or work status change.
+- [x] Update this checklist and related project documentation as decisions or work status change.
 
