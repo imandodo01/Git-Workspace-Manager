@@ -106,9 +106,11 @@ Scan is the default and does not fetch or change repositories. It compares local
 - [M3 Execution Pack](docs/M3-EXECUTION-PACK.md) — historical M3 implementation evidence.
 - [Specification](docs/SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [GUI Architecture Decision](docs/GUI-ARCHITECTURE-DECISION.md) — optional WPF GUI boundary, scope, and verification requirements.
+- [Post-v1 Development Checklist](docs/POST-V1-DEVELOPMENT-CHECKLIST.md) — approved GUI sequence and deferred follow-up work.
 - [Synchronization policy](docs/SYNC-POLICY.md)
 - [Configuration](docs/CONFIGURATION.md)
-- [Test plan](docs/TEST-PLAN.md)
+- [Test plan](docs/TEST-PLAN.md) — automated coverage and pending manual GUI verification.
 - [Security](docs/SECURITY.md)
 - [Changelog](CHANGELOG.md)
 
