@@ -6,6 +6,7 @@ $script:Root=if([string]::IsNullOrWhiteSpace($ProjectRoot)){Split-Path -Parent $
 $script:Job=$null
 $script:Scanned=$false
 $script:ReportMode='Scan'
+$script:LastSyncResults=@{}
 try{
  Add-Type -AssemblyName PresentationFramework
  Add-Type -AssemblyName PresentationCore
@@ -29,7 +30,7 @@ $xaml=@'
 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="Scan" Content="Scan" Padding="18,11" Margin="0,0,8,0" FontWeight="SemiBold"/><Button x:Name="Sync" Content="Sync..." Padding="18,11" FontWeight="SemiBold" IsEnabled="False"/></StackPanel></Grid>
 <Border Grid.Row="3" Background="White" CornerRadius="8" Padding="10"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><DockPanel Margin="3,2,3,9"><TextBlock Text="Repositories" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="Status" Text="Run Scan to inspect this workspace." Foreground="#657084" HorizontalAlignment="Right"/></DockPanel>
 <DataGrid x:Name="Repos" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" AlternatingRowBackground="#F7F9FB" BorderThickness="0"><DataGrid.Columns>
-<DataGridTextColumn Header="Repository" Binding="{Binding Name}" Width="130"/><DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="100"/><DataGridTextColumn Header="State" Binding="{Binding State}" Width="115"/><DataGridTextColumn Header="Ahead" Binding="{Binding Ahead}" Width="50"/><DataGridTextColumn Header="Behind" Binding="{Binding Behind}" Width="55"/><DataGridTextColumn Header="Sync" Binding="{Binding Eligibility}" Width="85"/><DataGridTextColumn Header="Last commit" Binding="{Binding Commit}" Width="2*"/><DataGridTextColumn Header="Committed" Binding="{Binding CommitAt}" Width="145"/><DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="2*"/>
+<DataGridTextColumn Header="Repository" Binding="{Binding Name}" Width="130"/><DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="100"/><DataGridTextColumn Header="State" Binding="{Binding State}" Width="115"/><DataGridTextColumn Header="Ahead" Binding="{Binding Ahead}" Width="50"/><DataGridTextColumn Header="Behind" Binding="{Binding Behind}" Width="55"/><DataGridTextColumn Header="Sync" Binding="{Binding Eligibility}" Width="85"/><DataGridTextColumn Header="Last Sync" Binding="{Binding LastSync}" Width="105"/><DataGridTextColumn Header="Sync detail" Binding="{Binding LastSyncReason}" Width="2*"/><DataGridTextColumn Header="Last commit" Binding="{Binding Commit}" Width="2*"/><DataGridTextColumn Header="Committed" Binding="{Binding CommitAt}" Width="145"/><DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="2*"/>
 </DataGrid.Columns></DataGrid></Grid></Border>
 <Border Grid.Row="4" Background="White" CornerRadius="8" Padding="12" Margin="0,11,0,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Recent operation history" FontWeight="SemiBold" Margin="0,0,0,6"/><ListBox x:Name="History" Height="75" BorderThickness="0"/></StackPanel><Button x:Name="OpenHistory" Grid.Column="1" Content="Open selected" Padding="12,8" VerticalAlignment="Center" Margin="12,0,0,0"/></Grid></Border>
 <Grid Grid.Row="5" Margin="3,9,3,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="Footer" Text="Ready" Foreground="#657084" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Scan is read-only. Sync is explicit and fast-forward-only." Foreground="#657084" VerticalAlignment="Center"/></Grid>
@@ -56,12 +57,17 @@ function Show-Report([string]$Mode){
  if(-not [IO.File]::Exists($path)){throw "Expected report not found: $path"}
  $r=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($path,[Text.Encoding]::UTF8)) -ErrorAction Stop
  if($r.Mode -ne $Mode -or $r.WorkspaceRoot -ne $script:Config.WorkspaceRoot){throw 'Report mode or workspace does not match current configuration.'}
+ if($Mode -eq 'Sync'){
+  $script:LastSyncResults=@{}
+  foreach($syncItem in @($r.Results)){$script:LastSyncResults[[string]$syncItem.Name]=[pscustomobject]@{Status=[string]$syncItem.SyncStatus;Reason=[string]$syncItem.Reason;GeneratedAt=[string]$r.GeneratedAt}}
+ }
  $rows=New-Object 'System.Collections.ObjectModel.ObservableCollection[object]'
  foreach($item in @($r.Results)){
   $eligibility=if($item.SyncEligible){'Eligible'}else{'No'}
   $reason=[string]$item.Reason
   if($Mode -eq 'Scan' -and $item.SyncEligibilityReason -and $reason -ne $item.SyncEligibilityReason){$reason=($reason+' | Sync: '+$item.SyncEligibilityReason).Trim(' ','|')}
-  $rows.Add([pscustomobject]@{Name=[string]$item.Name;Branch=if($item.Branch){$item.Branch}else{'-'};State=if($Mode -eq 'Scan'){$item.Classification}else{$item.SyncStatus};Ahead=if($null -ne $item.Ahead){$item.Ahead}else{'-'};Behind=if($null -ne $item.Behind){$item.Behind}else{'-'};Eligibility=$eligibility;Commit=if($item.LastCommitSubject){$item.LastCommitSubject}else{'-'};CommitAt=if($item.LastCommitAt){$item.LastCommitAt}else{'-'};Reason=$reason})
+  $lastSync=if($script:LastSyncResults.ContainsKey([string]$item.Name)){$script:LastSyncResults[[string]$item.Name]}else{$null}
+  $rows.Add([pscustomobject]@{Name=[string]$item.Name;Branch=if($item.Branch){$item.Branch}else{'-'};State=if($Mode -eq 'Scan'){$item.Classification}else{$item.SyncStatus};Ahead=if($null -ne $item.Ahead){$item.Ahead}else{'-'};Behind=if($null -ne $item.Behind){$item.Behind}else{'-'};Eligibility=$eligibility;LastSync=if($lastSync){$lastSync.Status}else{'-'};LastSyncReason=if($lastSync){$lastSync.Reason}else{''};Commit=if($item.LastCommitSubject){$item.LastCommitSubject}else{'-'};CommitAt=if($item.LastCommitAt){$item.LastCommitAt}else{'-'};Reason=$reason})
  }
  $repos.ItemsSource=$rows;$total.Text=[string]$r.RepositoryCount;$upToDate.Text=[string]$r.Summary.UpToDate;$attention.Text=[string]$r.Summary.NeedsAttention;$failed.Text=[string]$r.Summary.Failed
  $script:Scanned=$Mode -eq 'Scan';$script:ReportMode=$Mode;$sync.IsEnabled=$script:Scanned -and $null -eq $script:Job
