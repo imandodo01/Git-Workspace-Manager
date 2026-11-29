@@ -6,6 +6,11 @@ The format follows Keep a Changelog conventions. Released versions use Semantic 
 
 ## [Unreleased]
 
+### Added
+- Added an optional WPF desktop dashboard preview hosted by Windows PowerShell 5.1. It invokes the existing CLI for Scan/Sync, requires a completed Scan and explicit confirmation before Sync, displays repository metadata and Sync outcomes, and reads existing JSON history. The GUI is not part of the published v1.0.0 release and remains pending Windows runtime verification.
+- Added last-commit subject/timestamp and Sync-eligibility metadata to shared repository inspection results for the GUI and JSON report consumers.
+- Included the optional GUI launcher and script in the portable package builder allowlist, with packaging assertions and a manual Windows GUI verification plan.
+
 ## [1.0.0] — 2026-11-28
 
 ### Released
