@@ -187,6 +187,8 @@ Describe 'GWM repository state integration' {
         $state.Classification | Should Be 'BEHIND'
         $state.Ahead | Should Be 0
         $state.Behind | Should Be 1
+        $state.SyncEligible | Should Be $true
+        $state.SyncEligibilityReason | Should Match 'strictly behind'
         (Test-Path -LiteralPath (Join-Path $script:GwmFixture.Local 'remote.txt')) | Should Be $false
     }
 
