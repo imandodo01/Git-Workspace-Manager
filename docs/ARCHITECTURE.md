@@ -2,7 +2,7 @@
 
 ## 1. Architectural direction
 
-GWM is a small, modular PowerShell command-line utility. Its modules are separated by responsibility, but the initial implementation should avoid frameworks, plugin systems, databases, or unnecessary abstractions.
+GWM's operational core remains a small, modular PowerShell command-line utility. Its modules are separated by responsibility and avoid unnecessary abstractions. The optional post-v1.0 WPF interface is a separate presentation layer over the existing CLI; it does not change the core's technology or runtime boundary.
 
 ## 2. High-level components
 
