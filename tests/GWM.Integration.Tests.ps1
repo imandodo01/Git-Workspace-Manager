@@ -138,7 +138,7 @@ Describe 'GWM repository state integration' {
         $state.Behind | Should Be 0
         $state.IsDirty | Should Be $false
         $state.LastCommitSubject | Should Be 'initial test commit'
-        $state.LastCommitAt | Should Match '^\\d{4}-\\d{2}-\\d{2}T'
+        $state.LastCommitAt | Should Match '^\d{4}-\d{2}-\d{2}T'
     }
 
     It 'detects staged changes without changing their contents' {
