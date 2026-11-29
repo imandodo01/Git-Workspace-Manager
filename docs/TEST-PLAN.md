@@ -186,3 +186,25 @@ The default run measures 10, 50, and 100 local repositories. It creates isolated
 - Prefer local verification first.
 - Do not introduce push, pull-request, schedule, or recurring triggers without reviewing expected run frequency and obtaining required cost approval.
 - If a workflow is accepted, keep the matrix minimal and bind each result to its tested SHA.
+
+
+## 8. Optional WPF GUI verification — pending local Windows execution
+
+The optional GUI is hosted by Windows PowerShell 5.1 and launched through `Start-GWM-GUI.cmd`. The following scenarios require manual verification on Windows; static inspection and CLI tests do not establish WPF runtime correctness.
+
+1. Launch from a clean extracted portable package with a valid `config/settings.json`; verify the window opens in STA without running Scan or Sync automatically.
+2. Launch with missing/invalid settings; verify a clear startup error and no repository operation.
+3. Run Scan; verify the UI remains responsive, displays the configured workspace, repository count, branch, status, ahead/behind, last commit, Sync eligibility, and actionable reason.
+4. Scan an empty workspace; verify a clear zero-repository state and no exception.
+5. Verify dirty, ahead, diverged, detached, no-upstream, and invalid repositories are shown as not Sync eligible.
+6. Verify Sync is disabled before Scan and is enabled after a completed Scan.
+7. Start Sync and choose No; verify no Sync process starts and repository state remains unchanged.
+8. Start Sync and choose Yes; verify the existing CLI performs the operation, then a read-only Scan refreshes the dashboard.
+9. Verify a repository needing attention or a failed repository remains visible with the CLI's reported outcome and reason.
+10. Verify duplicate Scan/Sync actions are disabled while a run is active and the window cannot close during an active operation.
+11. Verify latest HTML report and recent JSON history entries can be opened.
+12. Verify Settings opens only the existing local settings file and does not silently rewrite it.
+13. Verify the original `Start-GWM.cmd` CLI works when the GUI files are absent.
+14. Rebuild the portable ZIP and smoke-test both launchers from a clean extracted directory.
+
+Do not mark these manual checks complete until the user reports the actual Windows PowerShell 5.1 / Windows 10 or 11 results.
